@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { ArrowRight, Menu } from "lucide-react";
+import { ArrowRight, Menu, ShieldCheck } from "lucide-react";
 import { Logo } from "./logo";
 import { PUBLIC_NAV, SECONDARY_NAV } from "./nav-links";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,9 @@ import { useScrolledPast } from "./use-scroll";
 /**
  * Public header: a sticky brand-blue bar (navy text) with the logo, plain navigation (the active page underlined in
  * navy) and the sign-up action. The sign-up action follows the audience of the page (manufacturer pages invite
- * factories, everything else invites brands). On phones Login stays visible next to the menu drawer.
+ * factories, everything else invites brands). Admin sign-in is a separate navy button (with a shield) so brand owners,
+ * factory owners and administrators can each see where to sign in. On phones Login and Admin stay visible next to the
+ * menu drawer.
  */
 export function SiteHeader({ home }) {
   const { pathname } = useLocation();
@@ -74,6 +76,7 @@ export function SiteHeader({ home }) {
                 <Button asChild variant="ghost">
                   <Link to="/login">Login</Link>
                 </Button>
+                <AdminButton />
                 <Button asChild variant="mint">
                   <Link to={cta.href}>
                     <span className="xl:hidden">{cta.short}</span>
@@ -94,6 +97,7 @@ export function SiteHeader({ home }) {
               <Link to="/login">Login</Link>
             )}
           </Button>
+          {!home && <AdminButton compact />}
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="-mr-2 lg:hidden" aria-label="Open menu">
@@ -137,6 +141,13 @@ export function SiteHeader({ home }) {
                       </Button>
                     </SheetClose>
                     <SheetClose asChild>
+                      <Button asChild variant="primary" size="lg">
+                        <Link to="/login?as=admin">
+                          <ShieldCheck aria-hidden /> Admin login
+                        </Link>
+                      </Button>
+                    </SheetClose>
+                    <SheetClose asChild>
                       <Link
                         to={other.href}
                         className="inline-flex min-h-11 items-center justify-center rounded-md px-2 text-center text-sm leading-5 text-ink-muted underline-offset-4 transition-colors duration-150 hover:text-ink hover:underline"
@@ -152,6 +163,18 @@ export function SiteHeader({ home }) {
         </div>
       </div>
     </header>
+  );
+}
+
+/** The separate admin sign-in: navy on the blue bar so it reads as its own door, not another nav link. */
+function AdminButton({ compact = false }) {
+  return (
+    <Button asChild variant="primary" size={compact ? "sm" : "md"} className={cn(compact ? "shrink-0 px-2.5 lg:hidden" : "")}>
+      <Link to="/login?as=admin" aria-label="Admin sign in">
+        <ShieldCheck aria-hidden />
+        <span className={cn(compact && "max-[359px]:sr-only")}>Admin</span>
+      </Link>
+    </Button>
   );
 }
 

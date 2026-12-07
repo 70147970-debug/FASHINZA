@@ -1,11 +1,14 @@
 import { Link } from "react-router";
-import { Check, FileText, PackageCheck, Scissors, Users } from "lucide-react";
+import { Building2, Check, FileText, PackageCheck, Scissors, ShieldCheck, Shirt, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Photo } from "@/components/ui/photo";
 import { CtaBand, Section, WRAP_ON_PHONE } from "@/components/site/marketing";
 import { FaqList } from "@/components/site/faq-list";
 import { FAQ } from "@fashinza/shared/faq.js";
 import { PageMeta } from "@/components/meta";
+import { SIGN_IN_AS } from "@/components/site/nav-links";
+
+const SIGN_IN_ICONS = { brand: Shirt, factory: Building2, admin: ShieldCheck };
 
 /*
  * Homepage, kept to five sections: a brand-blue hero ending in a pinked edge, the two ways in (mint), the four
@@ -93,6 +96,21 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
+            <nav aria-label="Sign in as" className="mt-9 max-w-[36rem] rounded-2xl border border-line bg-surface/60 p-4 sm:p-5">
+              <p className="text-sm font-semibold">Already have an account? Sign in as</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {SIGN_IN_AS.map((r) => {
+                  const Icon = SIGN_IN_ICONS[r.key];
+                  return (
+                    <Button key={r.key} asChild variant={r.key === "admin" ? "primary" : "outline"} className="justify-start sm:justify-center">
+                      <Link to={r.href}>
+                        <Icon aria-hidden /> {r.label}
+                      </Link>
+                    </Button>
+                  );
+                })}
+              </div>
+            </nav>
             <a href="#start" className="mt-8 inline-flex rounded-xs text-sm font-semibold underline underline-offset-4">
               New here? See how it works
             </a>

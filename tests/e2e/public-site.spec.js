@@ -77,3 +77,23 @@ test("the User Guide in the header opens a video demo of the whole process, with
   await expect(page.locator("#step-2")).toBeInViewport();
   await expect(page.locator("#step-2")).toContainText("Factory sourcing");
 });
+
+test("the homepage shows separate sign-in choices, with a visible Admin button", async ({ page }) => {
+  await page.goto("/");
+  const admin = page.getByRole("banner").getByRole("link", { name: "Admin sign in" });
+  await expect(admin).toBeVisible();
+  const signInAs = page.getByRole("navigation", { name: "Sign in as" });
+  for (const name of ["Brand owner", "Factory owner", "Admin"]) await expect(signInAs.getByRole("link", { name })).toBeVisible();
+
+  await admin.click();
+  await expect(page).toHaveURL(/\/login\?as=admin$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Admin sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Admin", pressed: true })).toBeVisible();
+  // Admins cannot self-register, so the admin view has no sign-up link.
+  await expect(page.getByRole("link", { name: "Create an account" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Factory owner" }).click();
+  await expect(page).toHaveURL(/as=factory/);
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in as a factory owner" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create an account" })).toHaveAttribute("href", "/register?role=manufacturer");
+});

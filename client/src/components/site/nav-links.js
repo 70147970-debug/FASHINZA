@@ -12,3 +12,13 @@ export const SECONDARY_NAV = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
+
+/**
+ * The three ways to sign in, shown on the homepage, in the phone menu and as the picker on /login (?as=…).
+ * All three use the same form; the server sends each account to its own workspace after sign-in.
+ */
+export const SIGN_IN_AS = [
+  { key: "brand", label: "Brand owner", href: "/login?as=brand" },
+  { key: "factory", label: "Factory owner", href: "/login?as=factory" },
+  { key: "admin", label: "Admin", href: "/login?as=admin" },
+];
