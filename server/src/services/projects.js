@@ -24,7 +24,7 @@ import { ProjectRevision } from "../models/ProjectRevision.js";
 import { Quotation } from "../models/Quotation.js";
 import { QuotationRevision } from "../models/QuotationRevision.js";
 import { User } from "../models/User.js";
-import { assertBrandApproved } from "./brand-approval.js";
+import { assertBrandApproved } from "./account-approval.js";
 import { runMatchingForProject } from "./matching.js";
 
 const EDITABLE_AFTER_SUBMIT = ["SUBMITTED", "QUOTING"];
@@ -93,7 +93,7 @@ async function ownedProject(actor, projectId, session) {
 
 /**
  * ownedProject for changes that need an approved brand (edit, files, submit, matching): a brand waiting for
- * approval, or rejected, gets 403 BRAND_NOT_APPROVED (services/brand-approval.js). Cancelling and deleting drafts
+ * approval, or rejected, gets 403 BRAND_NOT_APPROVED (services/account-approval.js). Cancelling and deleting drafts
  * stay possible.
  */
 async function ownedProjectForChange(actor, projectId, session) {

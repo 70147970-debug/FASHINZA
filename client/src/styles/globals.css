@@ -1,332 +1,241 @@
-/* Port of src/app/globals.css (Next.js app) for Vite + @tailwindcss/vite. Tokens, utilities, components and both
-   themes are identical; only this header changed: source("../..") scans client/ for class names (the same
-   automatic detection the Next app had over its own folder). */
+/* Fashinza styles for Vite + @tailwindcss/vite. source("../..") scans client/ for class names. */
 @import "tailwindcss" source("../..");
-/* Playfair Display (variable weight 400–900, roman and italic) for editorial headings. Inter is imported in
-   src/main.jsx. Playfair ships lining figures only via `lnum` (its default figures are old-style) and has no
-   tabular figures, so headings, font-display and .tabular below switch lining figures on. */
-@import "@fontsource-variable/playfair-display/wght.css";
-@import "@fontsource-variable/playfair-display/wght-italic.css";
+/* Schibsted Grotesk (variable weight 400–900) is imported in src/main.jsx and used for everything. */
 
 /*
- * Fashinza design tokens — "Atelier". Full reference: docs/design-system.md.
+ * Fashinza design tokens — "Pinked". Full reference: docs/design-system.md.
  *
- * A fashion-manufacturing house style: deep charcoal on warm ivory, white cards, Playfair Display editorial
- * headings over Inter, muted taupe rules and one disciplined forest-green accent. Real garment photography
- * (components/ui/photo.tsx) carries the imagery; colour stays quiet.
+ * A 60 / 30 / 10 palette chosen by the client:
+ *   60%  brand blue  #5E86C2  the big surfaces: public header, hero, the steps band, closing band, footer, app sidebar
+ *   30%  mint        #D7F4F1  the canvas between them: content sections and the app background
+ *   10%  teal        #2B8F89  the accent: buttons, links, icons, focus, the active page
+ * plus deep navy #10233F for text and white for cards, inputs and tables.
  *
- * Brand palette: charcoal #202020 · warm ivory #F8F6F1 · muted taupe #B7A895 · forest green #536B55 · white.
+ * Contrast rules (WCAG 2.1 AA):
+ *  - On brand blue, body text uses brand-ink (navy, ≥4.5:1); white (on-brand) is for large type only (≥24px, or
+ *    ≥18.7px bold), where 3:1 applies.
+ *  - Teal #2B8F89 is for fills, icons and borders (≥3:1). White labels sit on accent-strong #237873 (5.2:1), and
+ *    accent TEXT uses accent-strong too.
+ *  - Teal never sits directly on brand blue (they have almost the same lightness).
+ *  - ink / ink-muted ≥4.5:1 on mint and white; ink-subtle ≥3:1 (icons only); line-control ≥3:1 on white.
  *
- * THEMING. Every colour is a SEMANTIC token (bg-surface, text-ink-muted, border-line, bg-accent-soft …). The
- * light values live in @theme below; the dark values override the same CSS variables on
- * html[data-theme="dark"] (set before first paint by the inline script in client/index.html; see
- * components/theme). Components never use hex values or raw palette classes, so dark mode works everywhere
- * automatically. `dark:` targets [data-theme=dark] for the rare case a token cannot express.
- *
- * Contrast (WCAG 2.1 AA, verified with a script — ratios in docs/design-system.md):
- *  - ink / ink-muted pass 4.5:1 on canvas, every surface and every *-soft tint in both themes.
- *  - ink-subtle is ≥3:1: decorative icons and glyphs only, never small text. Placeholders use ink-placeholder.
- *  - accent (forest green) is for fills, borders, indicators, focus; accent TEXT and links use accent-strong.
- *  - taupe is ~2.1:1 on ivory: rules and decoration on light backgrounds, TEXT only on dark bands / photos.
- *  - status: {tone} = fills, dots, icons (≥3:1); {tone}-strong = text (≥4.5:1 on surface and on {tone}-soft).
- *  - line-control (form-control borders) is ≥3:1 on surface and canvas.
+ * Signature: the pinked edge (the zigzag left by pinking shears) where the blue hero meets the mint canvas.
  */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme static {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Playfair Display Variable", ui-serif, Georgia, "Times New Roman", serif;
-  --font-serif: "Playfair Display Variable", ui-serif, Georgia, "Times New Roman", serif;
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  /* ---------------------------------------------------------------------------------------------
-   * SEMANTIC COLOUR TOKENS (light values; dark values below under [data-theme="dark"])
-   * -------------------------------------------------------------------------------------------*/
-  /* Surfaces */
-  --color-canvas: #f8f6f1; /* page background (warm ivory) */
-  --color-surface: #ffffff; /* cards, panels, tables, inputs (white) */
-  --color-surface-muted: #f0ece5; /* taupe-tinted wells: card footers, neutral badges, tracks */
-  --color-surface-sunken: #e9e4dc; /* inset wells, image boxes, photo placeholders */
-  --color-surface-raised: #ffffff; /* popovers, dialogs, toasts (lifts in dark) */
-  --color-surface-hover: #f4f1eb; /* hover tint for rows, items, ghost buttons */
+  /* Brand blue (60%) */
+  --color-brand: #5e86c2;
+  --color-brand-deep: #4f77b3; /* hover tint and lines on blue */
+  --color-brand-ink: #0a1830; /* body text on brand blue (4.7:1) */
+  --color-on-brand: #ffffff; /* large type on brand blue only */
+  --color-on-mint: #10233f; /* text on mint fills in both themes */
+
+  /* Mint (30%) and surfaces */
+  --color-canvas: #d7f4f1;
+  --color-surface: #ffffff;
+  --color-surface-muted: #ecf9f7;
+  --color-surface-sunken: #c4ebe7;
+  --color-surface-raised: #ffffff;
+  --color-surface-hover: #e6f7f5;
 
   /* Text */
-  --color-ink: #202020; /* primary text, headings (deep charcoal) */
-  --color-ink-muted: #5e5850; /* secondary text (warm grey) */
-  --color-ink-subtle: #8a8378; /* ≥3:1 only: large text, decorative icons */
-  --color-ink-placeholder: #736c62; /* input placeholders (≥4.5:1 on surface) */
-  --color-ink-inverse: #f8f6f1; /* text on bg-inverse bands and on photos (ivory in both themes) */
-  --color-ink-inverse-muted: #c9beaf; /* secondary text on bg-inverse bands and photos */
+  --color-ink: #10233f;
+  --color-ink-muted: #3d5672;
+  --color-ink-subtle: #6e8399;
+  --color-ink-placeholder: #587089;
+  --color-ink-inverse: #ffffff;
+  --color-ink-inverse-muted: #d6e2f2;
 
   /* Lines */
-  --color-line: #e5e0d7; /* default hairline border / divider */
-  --color-line-subtle: #eeeae3; /* row dividers inside cards and tables */
-  --color-line-strong: #cfc6b8; /* emphasised rules, outline buttons, upcoming steps (light taupe) */
-  --color-line-control: #8f877b; /* form-control borders, checkbox outlines (≥3:1) */
+  --color-line: #c3e3df;
+  --color-line-subtle: #e1f2f0;
+  --color-line-strong: #9ccbc5;
+  --color-line-control: #6e8399;
+  --color-rule: #c3e3df;
 
-  /* Primary action (charcoal) */
-  --color-primary: #202020;
-  --color-primary-hover: #3a3835;
-  --color-primary-fg: #f8f6f1;
+  /* Primary action (navy) */
+  --color-primary: #10233f;
+  --color-primary-hover: #1c3558;
+  --color-primary-fg: #ffffff;
 
-  /* Accent (forest green) */
-  --color-accent: #536b55; /* fills, indicators, focus, progress, accent button */
-  --color-accent-hover: #445946;
-  --color-accent-strong: #435a45; /* accent TEXT and links */
-  --color-accent-soft: #e6ebe6; /* selected / active backgrounds */
-  --color-accent-line: #c5d1c4; /* border around accent-soft areas */
-  --color-accent-fg: #ffffff; /* text on bg-accent */
-  --color-accent-inverse: #a9c0aa; /* accent text / marks on bg-inverse bands and photos (both themes) */
+  /* Accent (teal, 10%) */
+  --color-accent: #2b8f89;
+  --color-accent-hover: #1b625e;
+  --color-accent-strong: #237873;
+  --color-accent-soft: #e3f5f3;
+  --color-accent-line: #9fd4cf;
+  --color-accent-fg: #ffffff;
+  --color-accent-inverse: #d7f4f1;
 
-  /* Brand taupe: decorative rules and marks; as TEXT only on bg-inverse / photos (eyebrows). */
-  --color-taupe: #b7a895;
+  --color-taupe: #9fb5d6;
 
-  /* Status: base = fill/dot/icon, -strong = text, -soft = tint, -line = border on tint.
-     success is a brighter olive-leaf green so it never reads as the muted forest accent. */
-  --color-success: #4b7a1c;
-  --color-success-strong: #3b6114;
-  --color-success-soft: #eef3d6;
-  --color-success-line: #c9d9ac;
-  --color-warning: #b07a1a;
-  --color-warning-strong: #7e530c;
-  --color-warning-soft: #f7eedb;
-  --color-warning-line: #e6d3a8;
-  --color-danger: #b03a2e;
-  --color-danger-strong: #962e24;
-  --color-danger-soft: #f8e5e0;
-  --color-danger-line: #eac4bb;
-  --color-danger-fg: #ffffff; /* text on bg-danger (danger button) */
-  --color-info: #4a6684;
-  --color-info-strong: #3a5571;
-  --color-info-soft: #e7ecf1;
-  --color-info-line: #c6d1dd;
+  /* Status */
+  --color-success: #2f8a4a;
+  --color-success-strong: #22703a;
+  --color-success-soft: #e8f6ec;
+  --color-success-line: #b9e2c5;
+  --color-warning: #c27a12;
+  --color-warning-strong: #8f5508;
+  --color-warning-soft: #fdf3e2;
+  --color-warning-line: #f1d39d;
+  --color-danger: #cc3b33;
+  --color-danger-strong: #a92b24;
+  --color-danger-soft: #fdeeed;
+  --color-danger-line: #f3c4c0;
+  --color-danger-fg: #ffffff;
+  --color-info: #3f6eb0;
+  --color-info-strong: #2f5893;
+  --color-info-soft: #ebf1fa;
+  --color-info-line: #c3d4ee;
 
-  /* Inverse band (marketing CTA band, footer): charcoal in both themes */
-  --color-inverse: #202020;
+  /* Dark photographic panels (scrim under white text on photos) */
+  --color-inverse: #10233f;
+  --color-scrim: #0b1a30;
 
-  /* Photo scrim: the base of overlay gradients that put ivory text on photographs (both themes) */
-  --color-scrim: #141414;
+  --color-focus: #237873;
+  --color-overlay: rgb(16 35 63 / 0.45);
+  --color-shadow: rgb(16 35 63 / 0.12);
+  --color-shadow-soft: rgb(16 35 63 / 0.06);
 
-  /* Focus, overlay, shadow tint */
-  --color-focus: #536b55;
-  --color-overlay: rgb(32 32 32 / 0.45);
-  --color-shadow: rgb(40 34 26 / 0.1);
-
-  /* Radii ("liquid" tailoring): controls 6px (rounded-md), cards 10px (rounded-lg), large cards and dialogs
-     14px (rounded-xl), floating panels 18px (rounded-2xl). Badges stay crisp (rounded-sm). */
-  --radius-xs: 2px;
+  /* Radii follow hierarchy: controls 6px, cards 10px, panels 18px, photographs 28px. */
+  --radius-xs: 3px;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
   --radius-xl: 14px;
   --radius-2xl: 18px;
+  --radius-3xl: 28px;
 
-  /* Elevation: borders define structure; cards add a whisper of depth, popovers, menus, dialogs and toasts
-     float (shadow-pop), and glass surfaces carry their own layered shadow (see LIQUID GLASS below). */
-  --shadow-card: 0 1px 2px var(--color-shadow-soft), 0 4px 14px -8px var(--color-shadow-soft);
-  --shadow-raised: 0 1px 2px var(--color-shadow);
-  --shadow-pop: 0 1px 2px var(--color-shadow), 0 12px 32px -12px var(--color-shadow), 0 24px 48px -24px var(--color-shadow);
-  --shadow-float: 0 1px 2px var(--color-shadow-soft), 0 10px 30px -12px var(--color-shadow), 0 30px 60px -30px var(--color-shadow);
-  --color-shadow-soft: rgb(40 34 26 / 0.07);
+  --shadow-card: 0 0 0 0 transparent;
+  --shadow-raised: 0 1px 2px var(--color-shadow-soft);
+  --shadow-pop: 0 2px 4px var(--color-shadow-soft), 0 18px 36px -12px var(--color-shadow);
+  --shadow-float: 0 24px 48px -20px var(--color-shadow);
 
-  /* Type scale: only t-shirt names here (tailwind-merge treats other text-* names as colours).
-     Display / title / heading sizes are the type-* utilities below. */
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: 1rem;
 
   --container-app: 80rem;
-  --container-site: 76rem;
-  --spacing-sidebar: 15.5rem;
+  --container-site: 72rem;
+  --spacing-sidebar: 16rem;
 }
 
-/* ---------------------------------------------------------------------------------------------
- * DARK THEME — charcoal. Keep the two blocks below identical (the second covers the moment before the
- * theme script runs / no-JS visitors whose OS is dark). taupe, accent-inverse and scrim do not change.
- * -------------------------------------------------------------------------------------------*/
+/* DARK THEME — keep the two blocks below identical. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #161616;
-  --color-surface: #1e1e1e;
-  --color-surface-muted: #252422;
-  --color-surface-sunken: #121212;
-  --color-surface-raised: #262626;
-  --color-surface-hover: #2b2a28;
-  --color-ink: #f8f6f1;
-  --color-ink-muted: #b8b1a6;
-  --color-ink-subtle: #847d73;
-  --color-ink-placeholder: #9a9388;
-  --color-ink-inverse: #f8f6f1;
-  --color-ink-inverse-muted: #c9beaf;
-  --color-line: #33312e;
-  --color-line-subtle: #292826;
-  --color-line-strong: #4a4641;
-  --color-line-control: #7a746b;
-  --color-primary: #f8f6f1;
-  --color-primary-hover: #e3dfd6;
-  --color-primary-fg: #202020;
-  --color-accent: #8fab91;
-  --color-accent-hover: #a2bca4;
-  --color-accent-strong: #a7c2a9;
-  --color-accent-soft: #1e2820;
-  --color-accent-line: #3a4d3c;
-  --color-accent-fg: #161616;
-  --color-success: #9cc45f;
-  --color-success-strong: #b6d686;
-  --color-success-soft: #252e12;
-  --color-success-line: #3c4f24;
-  --color-warning: #d9a441;
-  --color-warning-strong: #e8be6a;
-  --color-warning-soft: #2d2513;
-  --color-warning-line: #594620;
-  --color-danger: #e0705f;
-  --color-danger-strong: #f0907f;
-  --color-danger-soft: #331a18;
-  --color-danger-line: #64302a;
-  --color-danger-fg: #161616;
-  --color-info: #8fa8c4;
-  --color-info-strong: #afc3da;
-  --color-info-soft: #1a212b;
-  --color-info-line: #34445a;
-  --color-inverse: #262524;
-  --color-focus: #8fab91;
-  --color-overlay: rgb(0 0 0 / 0.62);
+  --color-brand: #24426e;
+  --color-brand-deep: #2d4f80;
+  --color-brand-ink: #e3ecf8;
+  --color-on-brand: #ffffff;
+  --color-canvas: #0b1a2e;
+  --color-surface: #11243d;
+  --color-surface-muted: #162c49;
+  --color-surface-sunken: #081322;
+  --color-surface-raised: #17304f;
+  --color-surface-hover: #1a3352;
+  --color-ink: #eef4fb;
+  --color-ink-muted: #a9bcd3;
+  --color-ink-subtle: #7189a6;
+  --color-ink-placeholder: #8aa0ba;
+  --color-ink-inverse: #ffffff;
+  --color-ink-inverse-muted: #d6e2f2;
+  --color-line: #213c5f;
+  --color-line-subtle: #1a3150;
+  --color-line-strong: #2f4f78;
+  --color-line-control: #6c86a6;
+  --color-rule: #213c5f;
+  --color-primary: #eef4fb;
+  --color-primary-hover: #d9e5f3;
+  --color-primary-fg: #10233f;
+  --color-accent: #4fb8b0;
+  --color-accent-hover: #74cbc4;
+  --color-accent-strong: #6cc7bf;
+  --color-accent-soft: #0f3434;
+  --color-accent-line: #1f5b58;
+  --color-accent-fg: #06201f;
+  --color-success: #5cc77d;
+  --color-success-strong: #8fdca6;
+  --color-success-soft: #0f2c1c;
+  --color-success-line: #1f5233;
+  --color-warning: #f0b14a;
+  --color-warning-strong: #f6c879;
+  --color-warning-soft: #2e2311;
+  --color-warning-line: #5e4519;
+  --color-danger: #f07a72;
+  --color-danger-strong: #f7a59f;
+  --color-danger-soft: #331819;
+  --color-danger-line: #66302e;
+  --color-danger-fg: #0b1a2e;
+  --color-info: #79a6e3;
+  --color-info-strong: #a8c6ef;
+  --color-info-soft: #13284a;
+  --color-info-line: #2a4a78;
+  --color-inverse: #081322;
+  --color-focus: #6cc7bf;
+  --color-overlay: rgb(2 8 20 / 0.66);
   --color-shadow: rgb(0 0 0 / 0.5);
-  --color-shadow-soft: rgb(0 0 0 / 0.28);
+  --color-shadow-soft: rgb(0 0 0 / 0.3);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --color-canvas: #161616;
-    --color-surface: #1e1e1e;
-    --color-surface-muted: #252422;
-    --color-surface-sunken: #121212;
-    --color-surface-raised: #262626;
-    --color-surface-hover: #2b2a28;
-    --color-ink: #f8f6f1;
-    --color-ink-muted: #b8b1a6;
-    --color-ink-subtle: #847d73;
-    --color-ink-placeholder: #9a9388;
-    --color-ink-inverse: #f8f6f1;
-    --color-ink-inverse-muted: #c9beaf;
-    --color-line: #33312e;
-    --color-line-subtle: #292826;
-    --color-line-strong: #4a4641;
-    --color-line-control: #7a746b;
-    --color-primary: #f8f6f1;
-    --color-primary-hover: #e3dfd6;
-    --color-primary-fg: #202020;
-    --color-accent: #8fab91;
-    --color-accent-hover: #a2bca4;
-    --color-accent-strong: #a7c2a9;
-    --color-accent-soft: #1e2820;
-    --color-accent-line: #3a4d3c;
-    --color-accent-fg: #161616;
-    --color-success: #9cc45f;
-    --color-success-strong: #b6d686;
-    --color-success-soft: #252e12;
-    --color-success-line: #3c4f24;
-    --color-warning: #d9a441;
-    --color-warning-strong: #e8be6a;
-    --color-warning-soft: #2d2513;
-    --color-warning-line: #594620;
-    --color-danger: #e0705f;
-    --color-danger-strong: #f0907f;
-    --color-danger-soft: #331a18;
-    --color-danger-line: #64302a;
-    --color-danger-fg: #161616;
-    --color-info: #8fa8c4;
-    --color-info-strong: #afc3da;
-    --color-info-soft: #1a212b;
-    --color-info-line: #34445a;
-    --color-inverse: #262524;
-    --color-focus: #8fab91;
-    --color-overlay: rgb(0 0 0 / 0.62);
+    --color-brand: #24426e;
+    --color-brand-deep: #2d4f80;
+    --color-brand-ink: #e3ecf8;
+    --color-on-brand: #ffffff;
+    --color-canvas: #0b1a2e;
+    --color-surface: #11243d;
+    --color-surface-muted: #162c49;
+    --color-surface-sunken: #081322;
+    --color-surface-raised: #17304f;
+    --color-surface-hover: #1a3352;
+    --color-ink: #eef4fb;
+    --color-ink-muted: #a9bcd3;
+    --color-ink-subtle: #7189a6;
+    --color-ink-placeholder: #8aa0ba;
+    --color-ink-inverse: #ffffff;
+    --color-ink-inverse-muted: #d6e2f2;
+    --color-line: #213c5f;
+    --color-line-subtle: #1a3150;
+    --color-line-strong: #2f4f78;
+    --color-line-control: #6c86a6;
+    --color-rule: #213c5f;
+    --color-primary: #eef4fb;
+    --color-primary-hover: #d9e5f3;
+    --color-primary-fg: #10233f;
+    --color-accent: #4fb8b0;
+    --color-accent-hover: #74cbc4;
+    --color-accent-strong: #6cc7bf;
+    --color-accent-soft: #0f3434;
+    --color-accent-line: #1f5b58;
+    --color-accent-fg: #06201f;
+    --color-success: #5cc77d;
+    --color-success-strong: #8fdca6;
+    --color-success-soft: #0f2c1c;
+    --color-success-line: #1f5233;
+    --color-warning: #f0b14a;
+    --color-warning-strong: #f6c879;
+    --color-warning-soft: #2e2311;
+    --color-warning-line: #5e4519;
+    --color-danger: #f07a72;
+    --color-danger-strong: #f7a59f;
+    --color-danger-soft: #331819;
+    --color-danger-line: #66302e;
+    --color-danger-fg: #0b1a2e;
+    --color-info: #79a6e3;
+    --color-info-strong: #a8c6ef;
+    --color-info-soft: #13284a;
+    --color-info-line: #2a4a78;
+    --color-inverse: #081322;
+    --color-focus: #6cc7bf;
+    --color-overlay: rgb(2 8 20 / 0.66);
     --color-shadow: rgb(0 0 0 / 0.5);
-    --color-shadow-soft: rgb(0 0 0 / 0.28);
-  }
-}
-
-/* ---------------------------------------------------------------------------------------------
- * LIQUID GLASS
- *
- * Translucent surfaces that blur and saturate what lies behind them, with a 1px inner highlight (rim), a soft
- * specular sheen and a layered shadow. Fills are mixed from the semantic surface tokens, so they follow the
- * theme automatically; only the rim, sheen and shadow need dark values.
- *
- *   glass         64% surface: marketing cards and panels over the liquid ambient backgrounds
- *   glass-strong  88% raised surface (92% in dark): dialogs, drawers, dropdown menus, toasts, floating buttons
- *   glass-bar     86% canvas: the sticky public header (once scrolled) and the app shell's top bar
- *   glass-subtle  72% canvas: the app shell's sidebar
- *   glass-ink     45% charcoal: small chips and badges on photographs (ivory text; keep them on a scrim)
- *
- * Contrast (checked with a script, worst case = a pure black / white pixel behind the blur, sheen included):
- * ink-muted and accent-strong text stay ≥4.5:1 on glass-strong and glass-bar in both themes (light 5.3 / 4.7,
- * dark 4.6 / 5.6), also over the dark hero photograph. Plain
- * `glass` is only used over the light ambient backgrounds below, never over photographs.
- * Fallbacks: no backdrop-filter support, or prefers-reduced-transparency → solid surfaces.
- * -------------------------------------------------------------------------------------------*/
-:root {
-  --glass-blur: 18px;
-  --glass-saturate: 1.6;
-  --glass-fill: color-mix(in srgb, var(--color-surface) 64%, transparent);
-  --glass-strong-mix: 88%;
-  --glass-fill-strong: color-mix(in srgb, var(--color-surface-raised) var(--glass-strong-mix), transparent);
-  --glass-fill-bar: color-mix(in srgb, var(--color-canvas) 86%, transparent);
-  --glass-fill-subtle: color-mix(in srgb, var(--color-canvas) 72%, transparent);
-  --glass-fill-ink: rgb(20 20 20 / 0.45);
-  --glass-rim: rgb(255 255 255 / 0.85);
-  --glass-rim-soft: rgb(255 255 255 / 0.4);
-  --glass-sheen: linear-gradient(165deg, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0.14) 26%, rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.1) 100%);
-  --glass-shadow: 0 1px 1px rgb(40 34 26 / 0.03), 0 8px 22px -10px rgb(40 34 26 / 0.14), 0 24px 48px -26px rgb(40 34 26 / 0.18);
-
-  /* Liquid ambient: soft taupe and forest-green glows behind glass. Peaks are capped (taupe 22%, forest 12%)
-     so ink-muted stays ≥4.5:1 and ink-subtle ≥3:1 at the brightest point. */
-  --liquid-taupe: color-mix(in srgb, var(--color-taupe) 22%, transparent);
-  --liquid-forest: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  --liquid-ambient:
-    radial-gradient(55% 60% at 6% 0%, var(--liquid-taupe), transparent 72%),
-    radial-gradient(45% 55% at 100% 30%, var(--liquid-forest), transparent 72%),
-    radial-gradient(50% 50% at 45% 105%, color-mix(in srgb, var(--color-taupe) 14%, transparent), transparent 70%);
-}
-:root[data-theme="dark"] {
-  --glass-rim: rgb(255 255 255 / 0.12);
-  --glass-rim-soft: rgb(255 255 255 / 0.05);
-  --glass-sheen: linear-gradient(165deg, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0.02) 28%, rgb(255 255 255 / 0) 52%, rgb(255 255 255 / 0.03) 100%);
-  --glass-strong-mix: 92%;
-  --glass-shadow: 0 1px 1px rgb(0 0 0 / 0.25), 0 10px 26px -10px rgb(0 0 0 / 0.55), 0 26px 52px -26px rgb(0 0 0 / 0.6);
-  --liquid-taupe: color-mix(in srgb, var(--color-taupe) 13%, transparent);
-  --liquid-forest: color-mix(in srgb, var(--color-accent) 11%, transparent);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    --glass-rim: rgb(255 255 255 / 0.12);
-    --glass-rim-soft: rgb(255 255 255 / 0.05);
-    --glass-sheen: linear-gradient(165deg, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0.02) 28%, rgb(255 255 255 / 0) 52%, rgb(255 255 255 / 0.03) 100%);
-    --glass-strong-mix: 92%;
-    --glass-shadow: 0 1px 1px rgb(0 0 0 / 0.25), 0 10px 26px -10px rgb(0 0 0 / 0.55), 0 26px 52px -26px rgb(0 0 0 / 0.6);
-    --liquid-taupe: color-mix(in srgb, var(--color-taupe) 13%, transparent);
-    --liquid-forest: color-mix(in srgb, var(--color-accent) 11%, transparent);
-  }
-}
-/* Solid fallbacks: browsers without backdrop-filter, and visitors who ask for less transparency. */
-@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  :root {
-    --glass-fill: var(--color-surface);
-    --glass-fill-strong: var(--color-surface-raised);
-    --glass-fill-bar: var(--color-canvas);
-    --glass-fill-subtle: var(--color-canvas);
-    --glass-fill-ink: rgb(20 20 20 / 0.82);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root {
-    --glass-blur: 0px;
-    --glass-saturate: 1;
-    --glass-fill: var(--color-surface);
-    --glass-fill-strong: var(--color-surface-raised);
-    --glass-fill-bar: var(--color-canvas);
-    --glass-fill-subtle: var(--color-canvas);
-    --glass-fill-ink: rgb(20 20 20 / 0.82);
+    --color-shadow-soft: rgb(0 0 0 / 0.3);
   }
 }
 
@@ -350,7 +259,7 @@
     background: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
+    font-feature-settings: "kern", "liga";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -371,16 +280,15 @@
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
-  /* Headings are Playfair Display, regular-to-medium weight; add `font-sans` for tiny label-style headings.
-     Lining figures: Playfair's default figures are old-style, which reads oddly in references and amounts. */
+  /* Headings: the same typeface in semibold with slightly tightened tracking. */
   h1,
   h2,
   h3,
   h4 {
     color: var(--color-ink);
     font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.005em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     font-variant-numeric: lining-nums;
   }
   .font-display {
@@ -396,8 +304,8 @@
   main .overflow-x-auto {
     position: relative;
   }
-  /* Numeric data lines up in tables and metrics (Inter). Lining is kept for Playfair numerals, which have
-     no tabular figures. Declared after .font-display so `font-display tabular` keeps lining figures. */
+  /* Numeric data lines up in tables and metrics. Declared after .font-display so `font-display tabular` keeps
+     lining figures. */
   .tabular {
     font-variant-numeric: lining-nums tabular-nums;
   }
@@ -423,83 +331,77 @@
  * Type utilities. They set size, line height, weight, tracking and family, but never colour, so pair them
  * with a text-* colour where needed (headings are ink by default).
  */
-/* Marketing display: Playfair Display 40px on phones, 64px from lg. */
+/* Marketing display: 44px on phones, 72px from lg, extra bold and tight. */
 @utility type-display {
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 2.5rem;
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-  font-variant-numeric: lining-nums;
+  font-weight: 800;
+  font-size: 2.75rem;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   @media (min-width: 1024px) {
-    font-size: 4rem;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
+    font-size: 4.5rem;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
   }
 }
-/* Marketing section title: Playfair Display 30px on phones, 44px from lg. */
+/* Marketing section title: 30px on phones, 40px from lg. */
 @utility type-section {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 700;
   font-size: 1.875rem;
   line-height: 1.15;
-  letter-spacing: -0.01em;
-  font-variant-numeric: lining-nums;
+  letter-spacing: -0.025em;
   @media (min-width: 1024px) {
-    font-size: 2.75rem;
+    font-size: 2.5rem;
     line-height: 1.1;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.03em;
   }
 }
-/* App page title: Playfair Display 26px on phones, 32px from sm. */
+/* App page title: 24px on phones, 30px from sm. */
 @utility type-title {
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 1.625rem;
+  font-weight: 700;
+  font-size: 1.5rem;
   line-height: 2rem;
-  letter-spacing: -0.01em;
-  font-variant-numeric: lining-nums;
+  letter-spacing: -0.02em;
   @media (min-width: 640px) {
-    font-size: 2rem;
-    line-height: 2.5rem;
-    letter-spacing: -0.015em;
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+    letter-spacing: -0.025em;
   }
 }
-/* Card / panel / section title: Playfair Display 18px medium. */
+/* Card / panel / section title: 17px semibold. */
 @utility type-heading {
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 1.125rem;
+  font-weight: 650;
+  font-size: 1.0625rem;
   line-height: 1.5rem;
-  letter-spacing: 0;
-  font-variant-numeric: lining-nums;
+  letter-spacing: -0.01em;
 }
-/* Metric value: Inter 30px medium, tabular lining figures (data, so the interface face). */
+/* Metric value: 30px bold, tabular figures. */
 @utility type-metric {
   font-family: var(--font-sans);
-  font-weight: 500;
+  font-weight: 700;
   font-size: 1.875rem;
   line-height: 2.25rem;
   letter-spacing: -0.025em;
-  font-variant-numeric: lining-nums tabular-nums;
+  font-variant-numeric: tabular-nums;
 }
-/* 11px Inter uppercase eyebrow with wide tracking, above titles and sections (pair with a colour). */
+/* Small lead-in label above a title (sentence case, semibold; pair with a colour). */
 @utility eyebrow {
   font-family: var(--font-sans);
-  font-size: 0.6875rem;
-  line-height: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
-/* 11px uppercase tracked label: table headers, nav group labels, small captions (pair with text-ink-muted). */
+/* Small label: table headers, nav group labels, captions (sentence case; pair with text-ink-muted). */
 @utility label-caps {
   font-family: var(--font-sans);
-  font-size: var(--text-2xs);
+  font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 /* A whisper of a dotted grid (marketing hero only). */
@@ -524,63 +426,70 @@
   background-repeat: no-repeat;
 }
 
-/* Liquid glass surfaces (tokens and contrast rules: LIQUID GLASS above). They set fill, sheen, blur and a
-   box-shadow (rim + depth), so do not combine them with shadow-* utilities; borders stay up to the caller. */
+/* Surface utilities (names kept from earlier designs so every component keeps working).
+     glass         white card with a soft shadow (marketing cards)
+     glass-strong  raised white with the pop shadow (dialogs, drawers, menus, toasts)
+     glass-bar     translucent canvas bar with a light blur and a hairline underneath (sticky headers)
+     glass-subtle  white panel (app sidebar)
+     glass-ink     dark translucent chip for small labels on photographs */
 @utility glass {
-  background-color: var(--glass-fill);
-  background-image: var(--glass-sheen);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-rim),
-    inset 0 0 0 1px var(--glass-rim-soft),
-    var(--glass-shadow);
+  background-color: var(--color-surface);
 }
 @utility glass-strong {
-  background-color: var(--glass-fill-strong);
-  background-image: var(--glass-sheen);
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.35)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(calc(var(--glass-blur) * 1.35)) saturate(var(--glass-saturate));
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-rim),
-    inset 0 0 0 1px var(--glass-rim-soft),
-    var(--shadow-pop);
+  background-color: var(--color-surface-raised);
+  box-shadow: var(--shadow-pop);
 }
 @utility glass-bar {
-  background-color: var(--glass-fill-bar);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  box-shadow:
-    inset 0 -1px 0 0 var(--glass-rim-soft),
-    0 1px 0 0 var(--color-line),
-    0 10px 30px -18px var(--color-shadow);
-}
-@utility glass-subtle {
-  background-color: var(--glass-fill-subtle);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  box-shadow: inset -1px 0 0 0 var(--glass-rim-soft);
-}
-@utility glass-ink {
-  background-color: var(--glass-fill-ink);
+  background-color: color-mix(in srgb, var(--color-canvas) 88%, transparent);
   -webkit-backdrop-filter: blur(12px) saturate(1.4);
   backdrop-filter: blur(12px) saturate(1.4);
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.2),
-    inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  box-shadow: 0 1px 0 0 var(--color-line);
+}
+@utility glass-subtle {
+  background-color: var(--color-surface);
+}
+@utility glass-ink {
+  background-color: rgb(11 26 48 / 0.62);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
-/* Ambient taupe / forest-green glows on canvas or white, for sections that hold glass cards. */
+/* Brand-blue band (60%). Inside it, the text, icon and line tokens switch to navy so every component (ghost
+   buttons, the theme toggle, navigation, lists) stays readable without its own variant. Large headings opt into
+   white with text-on-brand. */
+@utility on-brand {
+  background-color: var(--color-brand);
+  color: var(--color-brand-ink);
+  --color-ink: var(--color-brand-ink);
+  --color-ink-muted: var(--color-brand-ink);
+  --color-ink-subtle: var(--color-brand-ink);
+  --color-surface-hover: var(--color-brand-deep);
+  --color-line: color-mix(in srgb, var(--color-brand-ink) 22%, transparent);
+  --color-line-subtle: color-mix(in srgb, var(--color-brand-ink) 14%, transparent);
+  --color-line-strong: color-mix(in srgb, var(--color-brand-ink) 45%, transparent);
+  --color-focus: var(--color-brand-ink);
+}
+
+/* Pinked edge: a zigzag bottom edge, like fabric cut with pinking shears. Put it on a full-width band; the band
+   behind shows through the teeth. --pink sets the tooth width (default 18px). */
+@utility pinked-bottom {
+  --pink: 18px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--pink) / 2) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--pink) calc(var(--pink) / 2) repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--pink) / 2) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--pink) calc(var(--pink) / 2) repeat-x;
+}
+
 @utility bg-liquid {
   background-color: var(--color-canvas);
-  background-image: var(--liquid-ambient);
 }
 @utility bg-liquid-surface {
   background-color: var(--color-surface);
-  background-image: var(--liquid-ambient);
 }
 
-/* Loading placeholder with a slow liquid shimmer (a static tint under reduced motion). */
+/* Loading placeholder with a slow shimmer (a static tint under reduced motion). */
 @utility skeleton {
   background-color: var(--color-surface-muted);
   background-image: linear-gradient(
@@ -624,7 +533,7 @@
   /*
    * Data tables. Put `data-table` on a real <table> inside <DataTable> (or any `overflow-x-auto` card).
    * Cells: add `num` for right-aligned tabular numbers, `cell-primary` for the record's main link/name.
-   * Editorial: no header fill — 11px tracked caps over a firm rule, hairline row dividers.
+   * Header row on a light mint tint with 12px semibold labels, hairline row dividers.
    */
   .data-table {
     width: 100%;
@@ -635,14 +544,12 @@
     line-height: 1.25rem;
   }
   .data-table thead th {
-    background: var(--color-surface);
-    border-bottom: 1px solid var(--color-line-strong);
+    background: var(--color-surface-muted);
+    border-bottom: 1px solid var(--color-line);
     padding: 0.75rem 1rem 0.625rem;
-    font-size: var(--text-2xs);
+    font-size: 0.75rem;
     line-height: 1rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
     color: var(--color-ink-muted);
     white-space: nowrap;
     vertical-align: bottom;
@@ -691,66 +598,10 @@
     text-decoration-color: var(--color-accent);
   }
 
-  /*
-   * 3D tilt with a glass sheen (components/site/tilt.jsx): photo cards lean towards the pointer and a soft
-   * highlight follows it. Only devices with a fine, hovering pointer and no reduced-motion preference tilt;
-   * on touch screens the cards stay flat. The sheen is masked away from the lower part of the card, where
-   * captions sit on their scrim, so it never lowers text contrast.
-   */
-  /* The tilt's transitions live here (not in utilities), so give tilting cards no transition-* utility of their
-     own: it would replace these and the card would snap back instead of easing flat. */
-  .tilt {
-    position: relative;
-    transition: box-shadow 300ms ease;
-  }
-  .tilt-sheen {
-    position: absolute;
-    inset: 0;
-    z-index: 30;
-    pointer-events: none;
-    border-radius: inherit;
-    opacity: 0;
-    background: radial-gradient(circle at var(--tilt-x, 50%) var(--tilt-y, 0%), rgb(255 255 255 / 0.34), rgb(255 255 255 / 0) 45%);
-    mix-blend-mode: soft-light;
-    -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent 70%);
-    mask-image: linear-gradient(to bottom, #000 25%, transparent 70%);
-    transition: opacity 400ms ease;
-  }
-  /* At rest a card has no transform at all (no compositing layer per card); the 3D transform exists only while the
-     pointer is over it, and leaving eases it back to flat (`none` interpolates as the identity). */
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .tilt {
-      transition:
-        transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        box-shadow 300ms ease;
-    }
-    .tilt[data-tilting] {
-      transform: perspective(var(--tilt-perspective, 1000px)) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
-      transition-duration: 180ms, 300ms;
-      will-change: transform;
-    }
-    .tilt[data-tilting] > .tilt-sheen {
-      opacity: 1;
-    }
-    /* A layered stack: children marked .tilt-layer float in front of the base at their own depth while it tilts. */
-    .tilt-stack {
-      transform-style: preserve-3d;
-    }
-    .tilt-stack .tilt-layer {
-      transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    .tilt-stack[data-tilting] .tilt-layer {
-      transform: translateZ(var(--tilt-depth, 48px));
-    }
-  }
-
-  /* "Your next step" cards (order, project and opportunity pages share the heading id): the same tone colours,
-     lifted with the glass rim, sheen and layered shadow so the one place to act stands out. */
+  /* "Your next step" cards (order, project and opportunity pages share the heading id) carry a teal edge, so the
+     one place to act stands out. */
   main section[aria-labelledby="next-step-title"] {
-    background-image: var(--glass-sheen);
-    box-shadow:
-      inset 0 1px 0 0 var(--glass-rim),
-      var(--glass-shadow);
+    box-shadow: inset 4px 0 0 0 var(--color-accent);
   }
 
   /* Enter / exit motion for dialogs, drawers and menus (Radix sets data-state; it waits for the exit animation
@@ -848,8 +699,7 @@
   transform: scaleX(0);
   transform-origin: left center;
   opacity: 0;
-  background: linear-gradient(90deg, var(--color-taupe), var(--color-accent));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  background: var(--color-accent);
 }
 .fz-progress[data-active] {
   animation: fz-progress 8s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;

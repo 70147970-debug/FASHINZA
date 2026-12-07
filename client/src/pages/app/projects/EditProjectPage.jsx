@@ -9,7 +9,7 @@ import { FileUploader } from "@/components/projects/file-uploader";
 import { AttachmentList } from "@/components/projects/attachment-list";
 import { ColourList } from "@/components/projects/colour-swatches";
 import { DeleteDraftButton, SubmitProjectForm } from "@/components/projects/project-buttons";
-import { BrandApprovalNotice } from "@/components/app/brand-approval";
+import { BrandApprovalNotice } from "@/components/app/account-approval";
 import { useSessionUser } from "@/lib/session";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

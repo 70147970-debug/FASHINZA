@@ -12,14 +12,18 @@ const schema = makeSchema(
     statusReason: optStr(),
     profileCompleted: bool(false),
     lastLoginAt: optDate(),
-    // Brand approval (MERN addition). New BRAND accounts are created PENDING (services/accounts.js registerAccount)
-    // and stay unable to create, edit or submit projects until an administrator approves them. The default keeps
-    // existing users, manufacturers and administrators approved. Lean reads of older documents may lack the
-    // field: treat a missing value as APPROVED (services/brand-approval.js approvalOf).
+    // Account approval. New BRAND and MANUFACTURER accounts are created PENDING (services/accounts.js
+    // registerAccount); an administrator checks that the business is real (usually within 24–48 hours) and
+    // approves or rejects it (services/account-approval.js). Until then brands cannot create projects and
+    // factories cannot see opportunities or send quotations. The default keeps existing users and administrators
+    // approved; lean reads of older documents may lack the field, so a missing value counts as APPROVED.
     approvalStatus: enumOf(ApprovalStatus, "APPROVED"),
     approvalNote: optStr(),
     approvalReviewedAt: optDate(),
     approvalReviewedById: optRef("User"),
+    // The latest "more information needed" message from an administrator (cleared by a decision).
+    approvalInfoRequest: optStr(),
+    approvalInfoRequestedAt: optDate(),
   },
   { collection: "user", timestamps: BOTH },
 );

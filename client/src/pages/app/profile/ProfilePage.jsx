@@ -2,7 +2,7 @@ import { Eye, Lock, MapPin } from "lucide-react";
 import { useLoaderData } from "react-router";
 import { loadJson } from "@/lib/api";
 import { PageHeader, Panel } from "@/components/app/primitives";
-import { BrandApprovalBadge, BrandApprovalNotice } from "@/components/app/brand-approval";
+import { BrandApprovalBadge, BrandApprovalNotice } from "@/components/app/account-approval";
 import { BrandProfileForm } from "@/components/profile/profile-forms";
 import { Avatar } from "@/components/ui/avatar";
 import { PageMeta } from "@/components/meta";

@@ -163,31 +163,24 @@ client/   @fashinza/client   React 19 + Vite + React Router 7 (data mode) + Tail
                              "liquid glass" utilities, tilt, skeleton and motion styles (see below)
 ```
 
-### Visual design: liquid glass and 3D (MERN only)
+### Visual design: "Pinked"
 
-The MERN client keeps the original palette, fonts, copy and markup, and adds a "liquid glass" layer on top:
+A 60 / 30 / 10 colour scheme chosen by the client (December 2026), on a minimal layout:
 
-- **Glass utilities** (`globals.css`, section LIQUID GLASS): `glass` (marketing cards over the soft taupe /
-  forest-green glows of `bg-liquid` / `bg-liquid-surface`), `glass-strong` (dialogs, drawers, dropdown menus,
-  toasts, the back-to-top button), `glass-bar` (the public header once the page scrolls, the app's top bar),
-  `glass-subtle` (the app sidebar) and `glass-ink` (chips and outline buttons on photographs, always over a scrim).
-  Each is a translucent fill mixed from the theme's surface tokens, `backdrop-filter` blur + saturation, a 1px inner
-  highlight, a soft sheen and a layered shadow. Without `backdrop-filter`, or with
-  `prefers-reduced-transparency: reduce`, every glass surface becomes solid. Text keeps AA contrast on them in
-  both themes (worst case for `glass-strong` / `glass-bar`: a black or white pixel behind the blur).
-- **Hero silk** (`components/site/liquid-hero.jsx` + `liquid-silk.js`): a small raw-WebGL shader (no library, its
-  own ~3 kB gzipped chunk) of two satin scarves in the brand colours under the hero's scrim. It is fetched only
-  after the page's `load` event when the browser is idle, never under `prefers-reduced-motion`, Save-Data or below
-  768px, renders at most devicePixelRatio 1.5, pauses off-screen and in hidden tabs, steps down or stops on slow
-  devices, and leaves the photograph in place when WebGL is unavailable. The h1, buttons and photo never wait for it.
-- **Tilt** (`components/site/tilt.jsx`): photo cards lean towards a mouse with a glass sheen; nothing happens on
-  touch screens or under reduced motion. The homepage's production section is a layered 3D preview (order card in
-  front of the photograph).
-- **Ease of use:** a navigation progress bar, smooth scrolling for in-page anchors only, a back-to-top button on long
-  public pages, a boot splash in `index.html` while the first page loads, shimmer skeletons and calmer empty states.
+- **60% brand blue `#5E86C2`:** the public header, hero, the steps band, the closing band, the footer and the app
+  sidebar. Inside blue bands (`on-brand` utility) text, icons and lines switch to navy automatically; only large
+  headings are white, because white on this blue is 3.7:1 (enough for large type, not for body text).
+- **30% mint `#D7F4F1`:** the canvas between them, content sections and the app background. Cards, inputs and
+  tables are white.
+- **10% teal `#2B8F89`:** buttons, links, icons, focus and the active page. Buttons with white labels use the slightly
+  deeper `#237873` so the label passes 4.5:1; teal is never placed directly on the blue.
+- **Type:** one family, Schibsted Grotesk, in sentence case throughout (no all-caps labels).
+- **Signature:** a pinked (zigzag) edge where the blue hero meets the mint, like fabric cut with pinking shears, and a
+  logo mark with the same pinked edge.
+- **Layout:** the homepage has five sections (hero, the two ways in, the four phases, first questions, closing band).
+  Content is left aligned.
 
-Screenshots of the redesign (1440px light and dark, 390px, and open menus, drawers and dialogs) were captured
-locally into `docs/mern/screenshots/redesign/`; they are not committed (about 70 MB).
+Screenshots of earlier designs were captured locally into `docs/mern/screenshots/`; they are not committed.
 
 Request flow in development: browser → Vite :5173 → `/api/*` proxied to Express :4000 (Host header kept, so the
 Origin check matches). In production Express serves everything on one port.
@@ -276,10 +269,13 @@ Not verified:
   land on `/forgot-password` with an explanation. Without SMTP settings the email (and its code) is written to the
   server console. New passwords must meet the password policy (12–16 characters, capital and small letter, number,
   symbol, no spaces); existing passwords keep working for sign-in.
-- **Brand approval** (MERN addition): new brands wait for an administrator (`/admin/brands`) before they can create
-  projects; demo brands from the seed are approved. Brands that existed before this feature have no
-  `approvalStatus` and count as approved. Administrators can open every project (`/admin/projects`) and order
-  read-only.
+- **Account approval** (MERN addition): new brands and factories wait for an administrator (`/admin/accounts`,
+  usually within 24–48 hours). Until then brands cannot create projects and factories cannot see opportunities or
+  send quotations; both see an "under review" notice and can still complete their profile. Administrators approve,
+  reject with a reason, or ask for more information; accounts waiting longer than 48 hours are flagged as overdue.
+  Approving a factory also verifies it. Demo accounts from the seed are approved, and accounts that existed before
+  this feature have no `approvalStatus` and count as approved. Administrators can open every project
+  (`/admin/projects`) and order read-only.
 - **Social link checks are best effort** (MERN addition): Instagram, Facebook, TikTok and Pinterest show signed-out
   visitors the same page whether or not a profile exists, and many sites block automatic requests, so those links
   are stored as "Couldn't confirm" rather than "Link found". Only a missing host, a 404/410 or a platform's known

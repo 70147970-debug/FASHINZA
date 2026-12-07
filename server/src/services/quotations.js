@@ -22,6 +22,7 @@ import { Order } from "../models/Order.js";
 import { Project } from "../models/Project.js";
 import { Quotation } from "../models/Quotation.js";
 import { QuotationRevision } from "../models/QuotationRevision.js";
+import { assertAccountApproved } from "./account-approval.js";
 
 const OPEN = ["SUBMITTED", "REVISION_REQUESTED"];
 
@@ -83,6 +84,8 @@ const money2 = (v) => new Decimal(String(v)).toFixed(2);
  */
 export async function saveQuotation(actor, projectId, input, submit) {
   assertRole(actor, "MANUFACTURER");
+  // Factories waiting for account approval (or rejected) cannot quote (services/account-approval.js).
+  await assertAccountApproved(actor);
   const totals = calculateQuotationTotals(input);
   const manufacturerId = oid(actor.id);
   const pid = oid(projectId);

@@ -16,6 +16,7 @@ import { ProjectRevision } from "../models/ProjectRevision.js";
 import { Quotation } from "../models/Quotation.js";
 import { QuotationRevision } from "../models/QuotationRevision.js";
 import { expireQuotations } from "./quotations.js";
+import { assertAccountApproved } from "./account-approval.js";
 
 const ACCEPTING = ["SUBMITTED", "QUOTING"];
 
@@ -46,6 +47,7 @@ async function opportunityWhere(manufacturerId, f) {
  * @param {{ filter?: "new" | "open" | "all", q?: string, page?: number }} [f]
  */
 export async function listOpportunities(actor, f = {}) {
+  await assertAccountApproved(actor);
   assertRole(actor, "MANUFACTURER");
   const pageSize = 10;
   const page = Math.max(1, f.page ?? 1);
@@ -100,6 +102,7 @@ export async function listOpportunities(actor, f = {}) {
 
 /** Everything a matched factory needs to quote. Unmatched factories get "not found". */
 export async function getOpportunity(actor, projectId) {
+  await assertAccountApproved(actor);
   assertRole(actor, "MANUFACTURER");
   const manufacturerId = oid(actor.id);
   const pid = oid(projectId);

@@ -10,8 +10,11 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const tasks = [
-  { name: "server", color: "\x1b[36m", workspace: "@fashinza/server" },
-  { name: "client", color: "\x1b[35m", workspace: "@fashinza/client" },
+  // The API always gets its own port (API_PORT, default 4000): a PORT inherited from a tool that launched
+  // `npm run dev` for the web page (for example a preview pane passing PORT=5173) must not move the API onto the
+  // client's port.
+  { name: "server", color: "\x1b[36m", workspace: "@fashinza/server", env: { PORT: process.env.API_PORT || "4000" } },
+  { name: "client", color: "\x1b[35m", workspace: "@fashinza/client", env: {} },
 ];
 
 const children = [];
@@ -55,7 +58,7 @@ for (const task of tasks) {
   // Each task runs in its own process group (POSIX) so stopping it also stops what npm started under it.
   const child = spawn(npm, ["run", "dev", "--workspace", task.workspace], {
     cwd: root,
-    env: process.env,
+    env: { ...process.env, ...task.env },
     stdio: ["ignore", "pipe", "pipe"],
     detached: process.platform !== "win32",
   });

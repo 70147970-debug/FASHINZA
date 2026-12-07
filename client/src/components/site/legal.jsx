@@ -8,7 +8,7 @@ const slug = (s) =>
 
 /**
  * Long-form legal text set like a document: a paper sheet with hanging section numbers, ~68ch prose and
- * forest-green en-dash list markers, beside a sticky ruled table of contents on desktop.
+ * wine en-dash list markers, beside a sticky ruled table of contents on desktop.
  */
 export function LegalPage({ title, updated, intro, sections }) {
   return (
@@ -26,7 +26,7 @@ export function LegalPage({ title, updated, intro, sections }) {
                       href={`#${slug(s.heading)}`}
                       className="flex min-h-10 items-baseline gap-3 py-2.5 leading-5 text-ink transition-colors duration-150 hover:text-accent-strong"
                     >
-                      <span className="w-5 shrink-0 font-display text-[0.8125rem] italic text-ink-muted tabular">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="w-5 shrink-0 text-[0.8125rem] font-medium text-ink-muted tabular">{String(i + 1).padStart(2, "0")}</span>
                       {s.heading}
                     </a>
                   </li>

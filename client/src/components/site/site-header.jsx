@@ -9,10 +9,9 @@ import { cn } from "@fashinza/shared/utils.js";
 import { useScrolledPast } from "./use-scroll";
 
 /**
- * Public header: ivory bar over a hairline that turns into liquid glass once the page scrolls, Playfair wordmark,
- * quiet nav whose active item is ink with a forest-green rule on the header line (hovered items get a taupe one).
- * The sign-up action follows the audience of the page (manufacturer pages invite factories, everything else
- * invites brands). On phones Login stays visible next to the menu, which opens as a floating glass drawer.
+ * Public header: a sticky brand-blue bar (navy text) with the logo, plain navigation (the active page underlined in
+ * navy) and the sign-up action. The sign-up action follows the audience of the page (manufacturer pages invite
+ * factories, everything else invites brands). On phones Login stays visible next to the menu drawer.
  */
 export function SiteHeader({ home }) {
   const { pathname } = useLocation();
@@ -28,10 +27,7 @@ export function SiteHeader({ home }) {
   return (
     <header
       data-scrolled={scrolled || undefined}
-      className={cn(
-        "sticky top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-300",
-        scrolled ? "glass-bar border-transparent" : "border-line bg-canvas",
-      )}
+      className={cn("on-brand sticky top-0 z-40 transition-shadow duration-300", scrolled && "shadow-[0_8px_24px_-16px_var(--color-shadow)]")}
     >
       <div className="container-page flex h-16 items-center justify-between gap-3 lg:gap-4">
         <Logo />
@@ -44,16 +40,16 @@ export function SiteHeader({ home }) {
                 to={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group relative inline-flex shrink-0 items-center whitespace-nowrap px-2.5 text-sm transition-colors duration-150 xl:px-3",
-                  active ? "font-medium text-ink" : "text-ink-muted hover:text-ink",
+                  "group relative inline-flex shrink-0 items-center whitespace-nowrap px-3 text-sm font-medium transition-colors duration-150",
+                  active ? "text-ink" : "text-ink-muted hover:text-ink",
                 )}
               >
                 {item.label}
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute inset-x-2.5 -bottom-px h-0.5 rounded-full transition-[background-color,transform] duration-200 xl:inset-x-3",
-                    active ? "bg-accent" : "scale-x-0 bg-taupe group-hover:scale-x-100",
+                    "absolute inset-x-3 -bottom-px h-0.5 rounded-full transition-[background-color,transform] duration-200",
+                    active ? "bg-ink" : "scale-x-0 bg-line-strong group-hover:scale-x-100",
                   )}
                 />
               </Link>
@@ -78,7 +74,7 @@ export function SiteHeader({ home }) {
                 <Button asChild variant="ghost">
                   <Link to="/login">Login</Link>
                 </Button>
-                <Button asChild>
+                <Button asChild variant="mint">
                   <Link to={cta.href}>
                     <span className="xl:hidden">{cta.short}</span>
                     <span className="hidden xl:inline">{cta.label}</span>
@@ -166,7 +162,7 @@ function MobileLink({ href, active, children }) {
         to={href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "group flex min-h-12 items-center justify-between gap-3 border-b border-line-subtle font-display text-[1.1875rem] tracking-[-0.01em] transition-colors duration-150",
+          "group flex min-h-12 items-center justify-between gap-3 border-b border-line text-base font-semibold transition-colors duration-150",
           active ? "text-ink" : "text-ink-muted hover:text-ink",
         )}
       >

@@ -45,7 +45,7 @@ test("the app shell uses a navigation drawer and pages fit the screen", async ({
 
 test("admin pages fit a phone screen", async ({ page }) => {
   await login(page, ACCOUNTS.admin.email, ACCOUNTS.admin.password);
-  for (const path of ["/admin", "/admin/brands?status=ALL", "/admin/factories?status=ALL", "/admin/projects", "/admin/users", "/admin/orders", "/admin/audit"]) {
+  for (const path of ["/admin", "/admin/accounts?status=ALL", "/admin/factories?status=ALL", "/admin/projects", "/admin/users", "/admin/orders", "/admin/audit"]) {
     await page.goto(path);
     await expectNoHorizontalOverflow(page);
   }

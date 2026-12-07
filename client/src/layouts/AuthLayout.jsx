@@ -50,7 +50,7 @@ export default function AuthLayout() {
           <ol className="mt-12 w-full max-w-[27rem] border-t border-line-strong lg:hidden" aria-label="Why Fashinza">
             {POINTS.map((p, i) => (
               <li key={p.title} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-b border-line py-4 text-[13px] leading-5">
-                <span className="font-display text-base italic leading-5 text-accent-strong tabular" aria-hidden>
+                <span className="text-sm font-semibold leading-5 text-accent-strong tabular" aria-hidden>
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="text-ink-muted">
@@ -83,7 +83,7 @@ export default function AuthLayout() {
                 Garment manufacturing, managed
               </p>
               <h2 className="mt-6 text-balance font-display text-[2.375rem] font-medium leading-[1.08] tracking-[-0.025em] text-ink-inverse xl:text-[2.75rem]">
-                Brief, sample, produce and inspect, <em className="font-normal italic">in one shared record.</em>
+                Brief, sample, produce and inspect, <span className="text-accent-inverse">in one shared record.</span>
               </h2>
               <ol className="mt-9 border-t border-ink-inverse/20">
                 {POINTS.map((p, i) => (

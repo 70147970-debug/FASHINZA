@@ -240,18 +240,18 @@ async function walkthrough(page) {
   await type(page.getByLabel("Country"), "United Kingdom");
   await page.getByRole("button", { name: "Save and continue" }).click();
   await expect(page).toHaveURL(/\/dashboard\?welcome=1/);
-  const review = page.getByRole("region", { name: "Your brand is under review" });
+  const review = page.getByRole("region", { name: "Your brand account is under review" });
   await expect(review).toBeVisible();
   await expect(page.getByRole("button", { name: "Create production project", exact: true }).first()).toBeDisabled();
   await review.scrollIntoViewIfNeeded();
   await say(page, "Fashinza checks every new brand within 24–48 hours. Until then, the brand can complete its profile but not create projects.", 3400);
 
-  // 3 — The Fashinza team approves the brand (/admin/brands)
+  // 3 — The Fashinza team approves the brand (/admin/accounts)
   await chapter(page, "Fashinza approves the brand");
   await switchTo(page, "admin", ACCOUNTS.admin);
-  await page.goto("/admin/brands");
-  await expect(page.getByRole("heading", { name: "Brand approvals", level: 1 })).toBeVisible();
-  await say(page, "An administrator sees every new brand waiting for approval.", 2200);
+  await page.goto("/admin/accounts");
+  await expect(page.getByRole("heading", { name: "Account approvals", level: 1 })).toBeVisible();
+  await say(page, "An administrator sees every new brand and factory waiting for approval.", 2200);
   await page.getByRole("link", { name: brand.org }).click();
   await expect(page.getByRole("heading", { name: brand.org, level: 1 })).toBeVisible();
   await say(page, "They check the company, then approve it, or reject it with a reason the brand can read.", 2800);

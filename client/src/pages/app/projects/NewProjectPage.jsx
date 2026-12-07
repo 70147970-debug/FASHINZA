@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import { PageHeader, Panel } from "@/components/app/primitives";
-import { BrandApprovalNotice, brandIsApproved } from "@/components/app/brand-approval";
+import { BrandApprovalNotice, brandIsApproved } from "@/components/app/account-approval";
 import { BasicsStep } from "@/components/projects/wizard";
 import { STEP_INFO, WizardSteps } from "@/components/projects/wizard-steps";
 import { Button } from "@/components/ui/button";

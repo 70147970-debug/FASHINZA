@@ -22,7 +22,7 @@ function MockBar({ trail }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-line bg-canvas px-4 py-2.5">
       <div className="flex min-w-0 items-center gap-1.5 text-xs text-ink-muted">
-        <span className="mr-1 inline-flex shrink-0 items-baseline font-display text-[15px] font-medium leading-none tracking-[-0.02em] text-ink" aria-hidden>
+        <span className="mr-1 inline-flex shrink-0 items-baseline text-[13px] font-bold leading-none tracking-[-0.02em] text-ink" aria-hidden>
           Fashinza
           <span className="ml-px size-[3px] rounded-full bg-accent" />
         </span>
@@ -47,7 +47,7 @@ function Fact({ label, value }) {
   );
 }
 
-/** One segment per production milestone: done (charcoal), current (forest green), upcoming (hairline). */
+/** One segment per production milestone: done (charcoal), current (wine), upcoming (hairline). */
 function SegmentBar({ done, total }) {
   return (
     <div className="mt-2.5 grid gap-1" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }} aria-hidden>

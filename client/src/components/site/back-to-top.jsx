@@ -3,7 +3,7 @@ import { cn } from "@fashinza/shared/utils.js";
 import { useScrolledPast } from "./use-scroll";
 
 /**
- * Floating "Back to top" button for long public pages: a small glass disc in the bottom-right corner that
+ * Floating "Back to top" button for long public pages: a small round button in the bottom-right corner that
  * appears once the visitor is more than 1.5 screens down. It scrolls smoothly (instantly under reduced motion)
  * and moves keyboard focus to the site header's first link, so the next Tab starts from the top. While hidden it
  * is inert, so it never catches a tap or a Tab.

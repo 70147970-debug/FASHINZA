@@ -96,22 +96,22 @@ export default function AdminOverviewPage() {
 
   const queues = [
     {
-      key: "brands",
-      href: "/admin/brands?status=PENDING",
+      key: "accounts",
+      href: "/admin/accounts",
       icon: UserCheck,
-      label: "Brands awaiting approval",
-      short: "Brand approvals",
-      description: "New brands cannot create projects yet. Check each company within 24–48 hours.",
-      count: d.pendingBrands ?? 0,
-      tone: "warning",
+      label: "Accounts awaiting approval",
+      short: "Account approvals",
+      description: `${d.pendingBrands ?? 0} brand${d.pendingBrands === 1 ? "" : "s"} and ${d.pendingFactoryAccounts ?? 0} ${d.pendingFactoryAccounts === 1 ? "factory" : "factories"} waiting. Check each business within 24–48 hours.${d.overdueApprovals ? ` ${d.overdueApprovals} overdue.` : ""}`,
+      count: (d.pendingBrands ?? 0) + (d.pendingFactoryAccounts ?? 0),
+      tone: d.overdueApprovals ? "danger" : "warning",
     },
     {
       key: "factories",
       href: "/admin/factories?status=PENDING",
       icon: BadgeCheck,
-      label: "Factories awaiting verification",
-      short: "Factory verification",
-      description: "Check documents, then approve or reject.",
+      label: "Factory documents awaiting review",
+      short: "Factory documents",
+      description: "Factories that asked for their documents to be checked again.",
       count: d.pendingFactories,
       tone: "warning",
     },
@@ -179,7 +179,7 @@ export default function AdminOverviewPage() {
           value={accounts}
           href="/admin/users"
           icon={Users}
-          hint={`${users.BRAND ?? 0} brands · ${users.MANUFACTURER ?? 0} factories${d.pendingBrands ? ` · ${d.pendingBrands} awaiting approval` : ""}`}
+          hint={`${users.BRAND ?? 0} brands · ${users.MANUFACTURER ?? 0} factories${d.pendingBrands + (d.pendingFactoryAccounts ?? 0) ? ` · ${d.pendingBrands + (d.pendingFactoryAccounts ?? 0)} awaiting approval` : ""}`}
         />
         <Metric
           label="Payments received"

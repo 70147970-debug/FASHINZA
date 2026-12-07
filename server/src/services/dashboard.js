@@ -27,6 +27,7 @@ import { countBy, resolveAuditTargets } from "./admin.js";
 import { delayedOrderFilter, refreshDelays } from "./orders.js";
 import { groupPaymentMilestones } from "./payments.js";
 import { expireQuotations } from "./quotations.js";
+import { approvalQueueSummary } from "./account-approval.js";
 
 const ACTIVE_ORDER = { status: { $nin: ["DELIVERED", "CANCELLED"] } };
 
@@ -158,14 +159,16 @@ export async function adminDashboard(actor) {
       WebhookEvent.countDocuments({ error: { $ne: null }, processedAt: null }),
       countBy(Project, "status", ProjectStatus),
       AuditLog.find().sort({ createdAt: -1, _id: -1 }).limit(6).lean(),
-      // Brand approval queue (services/brand-approval.js).
-      User.countDocuments({ role: "BRAND", approvalStatus: "PENDING" }),
+      // Account approval queue: brands and factories (services/account-approval.js).
+      approvalQueueSummary(),
     ]);
   const [actors, targets] = await Promise.all([mapById(User, recentAudit.map((a) => a.actorId), { name: 1 }), resolveAuditTargets(recentAudit)]);
   return {
     usersByRole,
     suspended,
-    pendingBrands,
+    pendingBrands: pendingBrands.brands,
+    pendingFactoryAccounts: pendingBrands.factories,
+    overdueApprovals: pendingBrands.overdue,
     pendingFactories,
     verifiedFactories,
     ordersByStatus,

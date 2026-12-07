@@ -11,19 +11,20 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@fashinza/shared/utils.js";
 import { ROLE_LABEL } from "@fashinza/shared/labels.js";
 import { NAV, homeFor } from "./nav";
+import { LogoMark } from "@/components/site/logo";
 
 function isActive(pathname, href, exact) {
   return exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** Serif wordmark with a small accent-coloured full stop. */
-function Brand({ href }) {
+/** Brand mark and wordmark, as on the public site. */
+function Brand({ href, className }) {
   return (
-    <Link to={href} className="inline-flex items-baseline rounded-sm" aria-label="Fashinza home">
-      <span className="font-display text-[1.375rem] font-medium leading-none tracking-[-0.025em] text-ink" aria-hidden>
+    <Link to={href} className={cn("inline-flex items-center gap-2.5 rounded-md", className)} aria-label="Fashinza home">
+      <LogoMark />
+      <span className="text-[1.125rem] font-bold tracking-[-0.03em] text-ink" aria-hidden>
         Fashinza
       </span>
-      <span className="ml-0.5 size-[5px] translate-y-[-1px] rounded-full bg-accent" aria-hidden />
     </Link>
   );
 }
@@ -45,13 +46,11 @@ function NavLinks({ role, unread, onNavigate }) {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "group relative flex h-9 items-center gap-3 rounded-md px-3 text-sm transition-colors duration-150 max-lg:h-10",
-                    active
-                      ? "bg-surface font-medium text-ink shadow-[inset_0_0_0_1px_var(--color-line),inset_0_1px_0_var(--glass-rim),0_1px_2px_var(--color-shadow-soft)] before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r-xs before:bg-accent"
-                      : "text-ink-muted hover:bg-surface-hover/80 hover:text-ink",
+                    active ? "bg-accent-inverse font-semibold text-on-mint" : "font-medium text-ink-muted hover:bg-surface-hover hover:text-ink",
                   )}
                 >
                   <item.icon
-                    className={cn("size-4 shrink-0", active ? "text-accent" : "text-ink-subtle group-hover:text-ink")}
+                    className={cn("size-[18px] shrink-0", active ? "text-on-mint" : "text-ink-subtle group-hover:text-ink")}
                     strokeWidth={active ? 2 : 1.75}
                     aria-hidden
                   />
@@ -82,13 +81,13 @@ function SidebarBody({ user, unread, onSignOut, mobile }) {
   const org = user.org ?? ROLE_LABEL[user.role];
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex h-16 shrink-0 items-center px-6">
+      <div className="flex h-16 shrink-0 items-center px-5">
         <Brand href={homeFor(user.role)} />
       </div>
 
-      <div className="mx-6 mb-5 border-y border-line py-3">
-        <p className="eyebrow text-ink-muted">{ROLE_LABEL[user.role]} workspace</p>
-        <p className="mt-1 truncate font-display text-[15px] font-medium leading-5 text-ink">{org}</p>
+      <div className="mx-4 mb-5 rounded-lg bg-accent-inverse px-3 py-2.5 text-on-mint">
+        <p className="label-caps">{ROLE_LABEL[user.role]} workspace</p>
+        <p className="mt-0.5 truncate text-sm font-semibold leading-5">{org}</p>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
@@ -134,9 +133,8 @@ const menuItem =
   "flex w-full cursor-default items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-ink outline-none transition-colors data-[highlighted]:bg-surface-hover data-[highlighted]:text-ink max-sm:min-h-10 [&_svg]:size-4 [&_svg]:text-ink-muted";
 
 /*
- * Liquid shell: the page sits on canvas with faint fixed taupe / forest-green glows (bg-liquid on a fixed
- * layer, behind everything); the sidebar is subtle glass over them and the top bar is glass-bar, so content
- * scrolling underneath blurs through. Cards and tables stay solid surfaces, so data keeps full contrast.
+ * Shell: a white sidebar (logo, workspace card, navigation with a tinted active item), a translucent top bar with
+ * search, theme, notifications and the account menu, and page content on the canvas.
  */
 
 export function AppShell({ user, unread, signOut, children }) {
@@ -169,7 +167,6 @@ export function AppShell({ user, unread, signOut, children }) {
 
   return (
     <div className="relative isolate min-h-dvh lg:pl-sidebar">
-      <div aria-hidden className="bg-liquid pointer-events-none fixed inset-0 -z-10" />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-surface-raised focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-ink focus:shadow-pop"
@@ -178,7 +175,7 @@ export function AppShell({ user, unread, signOut, children }) {
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="glass-subtle fixed inset-y-0 left-0 z-30 hidden w-sidebar border-r border-line lg:block">
+      <aside className="on-brand fixed inset-y-0 left-0 z-30 hidden w-sidebar lg:block">
         <SidebarBody user={user} unread={unread} onSignOut={requestSignOut} />
       </aside>
 
@@ -199,12 +196,7 @@ export function AppShell({ user, unread, signOut, children }) {
               <SidebarBody user={user} unread={unread} onSignOut={requestSignOut} mobile />
             </SheetContent>
           </Sheet>
-          <Link to={homeFor(user.role)} className="hidden shrink-0 items-baseline rounded-sm pr-2 sm:inline-flex lg:hidden" aria-label="Fashinza home">
-            <span className="font-display text-xl font-medium leading-none tracking-[-0.025em] text-ink" aria-hidden>
-              Fashinza
-            </span>
-            <span className="ml-0.5 size-[5px] rounded-full bg-accent" aria-hidden />
-          </Link>
+          <Brand href={homeFor(user.role)} className="hidden shrink-0 pr-2 sm:inline-flex lg:hidden" />
 
           <Form action="/search" role="search" className="flex min-w-0 flex-1 items-center sm:max-w-md">
             <label htmlFor="global-search" className="sr-only">
@@ -218,7 +210,7 @@ export function AppShell({ user, unread, signOut, children }) {
                 name="q"
                 type="search"
                 placeholder={SEARCH_SCOPE[user.role]}
-                className="h-9 w-full min-w-0 rounded-md border border-line-control bg-surface pl-9 pr-3 text-sm text-ink transition-colors duration-150 placeholder:text-ink-placeholder hover:border-ink-muted focus:border-accent focus:outline-none focus:ring-[3px] focus:ring-accent/20 max-sm:h-10 lg:pr-9"
+                className="h-9 w-full min-w-0 rounded-md border border-line-control bg-surface pl-9 pr-3 text-sm text-ink transition-colors duration-150 placeholder:text-ink-placeholder hover:border-ink-muted focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15 max-sm:h-10 lg:pr-9"
               />
               <kbd
                 className="pointer-events-none absolute right-2 top-1/2 hidden h-5 -translate-y-1/2 place-items-center rounded-sm border border-line bg-surface-muted px-1.5 font-sans text-2xs font-medium text-ink-muted lg:grid"

@@ -8,7 +8,7 @@ test.describe.configure({ mode: "serial" });
 // New passwords follow the policy: 12–16 characters with a capital, a small letter, a number and a symbol.
 const factory = { email: `factory-${Date.now()}@e2e.test`, password: "Factory#Pass26", name: "E2E Stitch Works" };
 
-test("a new manufacturer onboards, uploads documents and requests verification", async ({ page }) => {
+test("a new manufacturer onboards and uploads documents while its account is under review", async ({ page }) => {
   await page.goto("/register?role=manufacturer");
   await page.getByLabel("Full name").fill("Bilal Ahmed");
   await page.getByLabel("Factory or business name").fill(factory.name);
@@ -17,6 +17,10 @@ test("a new manufacturer onboards, uploads documents and requests verification",
   await page.getByLabel("Confirm password").fill(factory.password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/onboarding/);
+  // Every new factory is reviewed by Fashinza; the factory is told so straight away.
+  const review = page.getByRole("region", { name: "Your factory account is under review" });
+  await expect(review).toBeVisible();
+  await expect(review.getByText(/Fashinza reviews every new factory within 24–48 hours/)).toBeVisible();
 
   await page.getByLabel("About the factory").fill("Woven shirt specialist with 120 machines and an in-house sampling room.");
   await page.getByRole("textbox", { name: "Country", exact: true }).fill("Pakistan");
@@ -36,37 +40,50 @@ test("a new manufacturer onboards, uploads documents and requests verification",
   await expect(page.getByLabel("Machine type, row 1")).toHaveValue("Single-needle lockstitch");
   await expect(page.getByLabel("Quantity of Overlock 4-thread")).toHaveValue("12");
 
-  // Verification cannot be requested before the business registration is uploaded.
-  await expect(page.getByRole("button", { name: "Request verification" })).toBeDisabled();
+  // The review happens anyway, so there is no separate verification request while the account is pending.
+  await expect(page.getByRole("region", { name: "Your factory account is under review" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Request verification" })).toHaveCount(0);
   await page.locator("#doc-file").setInputFiles(pdf("registration.pdf"));
   await page.getByRole("button", { name: "Upload" }).click();
   await expect(page.getByRole("link", { name: "Business registration" })).toBeVisible();
-  await page.getByRole("button", { name: "Request verification" }).click();
-  await confirmDialog(page, "Send request");
-  await expect(page.getByText(/is being reviewed/)).toBeVisible();
+
+  // Opportunities stay closed until the account is approved; the page shows the notice instead.
+  await page.goto("/opportunities");
+  await expect(page.getByRole("heading", { name: "Opportunities", level: 1 })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Your factory account is under review" })).toBeVisible();
 });
 
-test("an administrator verifies the document and approves the factory", async ({ page }) => {
+test("an administrator reviews the factory, asks for more information and approves it", async ({ page }) => {
   await logout(page);
   await login(page, ACCOUNTS.admin.email, ACCOUNTS.admin.password);
-  await page.goto("/admin/factories");
-  await page.getByRole("link", { name: factory.name }).click();
-  // The machinery the factory listed is shown for review.
-  await expect(page.getByText("Single-needle lockstitch")).toBeVisible();
-  // Approving is unavailable until the registration document is verified, and the page says why.
-  await expect(page.getByRole("button", { name: "Approve factory" })).toBeDisabled();
-  await expect(page.getByText("Approve is unavailable until the business registration is verified.")).toBeVisible();
+  await page.goto("/admin/accounts?role=MANUFACTURER");
+  await expect(page.getByRole("heading", { name: "Account approvals", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: factory.name }).filter({ visible: true }).first().click();
+  await expect(page.getByRole("heading", { name: factory.name, level: 1 })).toBeVisible();
+  const reviewUrl = page.url();
 
+  await page.getByRole("button", { name: "Ask for more information" }).click();
+  await confirmDialog(page, "Send request", { "What do you need?": "Please add your website or a social media page." });
+  await expect(page.getByText("Information requested").first()).toBeVisible();
+
+  // The uploaded documents are checked on the factory documents page, which also lists the machinery.
+  await page.getByRole("link", { name: "Review documents" }).click();
+  await expect(page.getByText("Single-needle lockstitch")).toBeVisible();
   await page.getByRole("button", { name: "Verify" }).first().click();
   await confirmDialog(page, "Verify document");
+
+  await page.goto(reviewUrl);
   await page.getByRole("button", { name: "Approve factory" }).click();
-  await confirmDialog(page, "Approve", { "Verification note": "Registration certificate checked against the registry." });
-  await expect(page.getByText("Verified").first()).toBeVisible();
+  await confirmDialog(page, "Approve factory", { "Note to the factory": "Registration certificate checked against the registry." });
+  await expect(page.getByText("Approved factory").first()).toBeVisible();
 
   await logout(page);
   await login(page, factory.email, factory.password);
   await page.goto("/notifications");
-  await expect(page.getByText("Your factory is verified")).toBeVisible();
+  await expect(page.getByText("Your factory is approved")).toBeVisible();
+  await page.goto("/opportunities");
+  await expect(page.getByRole("region", { name: "Your factory account is under review" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Opportunity views" })).toBeVisible();
 });
 
 test("a verified factory updates its machinery, with errors shown on the incomplete row", async ({ page }) => {

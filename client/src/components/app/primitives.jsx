@@ -263,7 +263,7 @@ export function PageSection({ title, description, actions, children, id, classNa
 }
 
 /**
- * Empty state: a glass icon disc on a soft forest-green halo, serif title, one sentence, one action.
+ * Empty state: an icon in a soft blue circle, title, one sentence, one action.
  * `variant="plain"` drops the card chrome (use inside a Panel).
  */
 export function EmptyState({ icon: Icon, title, description, action, className, variant = "card" }) {
@@ -271,13 +271,12 @@ export function EmptyState({ icon: Icon, title, description, action, className, 
     <div
       className={cn(
         "flex flex-col items-center px-6 py-12 text-center",
-        variant === "card" && "rounded-lg border border-dashed border-line-strong bg-surface/70 bg-[image:var(--liquid-ambient)]",
+        variant === "card" && "rounded-lg border border-dashed border-line-strong bg-surface",
         className,
       )}
     >
       <span className="relative mb-5 grid size-14 place-items-center" aria-hidden>
-        <span className="absolute inset-0 rounded-full bg-accent-soft blur-md" />
-        <span className="glass relative grid size-12 place-items-center rounded-full border border-accent-line text-accent-strong">
+        <span className="relative grid size-12 place-items-center rounded-full bg-accent-soft text-accent-strong">
           <Icon className="size-5" strokeWidth={1.5} />
         </span>
       </span>

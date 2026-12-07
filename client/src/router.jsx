@@ -38,6 +38,20 @@ async function runGate(gate, request) {
   return (await fetchSession()).user;
 }
 
+/** /admin/brands (the earlier brand-only queue) → /admin/accounts?role=BRAND, keeping the filters. */
+function AdminBrandsRedirect() {
+  const { search } = useLocation();
+  const q = new URLSearchParams(search);
+  q.set("role", "BRAND");
+  return <Navigate to={{ pathname: "/admin/accounts", search: `?${q}` }} replace />;
+}
+
+/** /admin/brands/:id → /admin/accounts/:id. */
+function AdminBrandRedirect() {
+  const { pathname } = useLocation();
+  return <Navigate to={pathname.replace("/admin/brands/", "/admin/accounts/")} replace />;
+}
+
 /** /how-it-works → /user-guide, keeping the query and the #step-N anchor (loaders never see the hash). */
 function HowItWorksRedirect() {
   const { search, hash } = useLocation();
@@ -161,8 +175,10 @@ export const routes = [
               page("admin/payments", () => import("@/pages/admin/AdminPaymentsPage"), user(["ADMIN"])),
               page("admin/audit", () => import("@/pages/admin/AdminAuditPage"), user(["ADMIN"])),
               page("admin/enquiries", () => import("@/pages/admin/AdminEnquiriesPage"), user(["ADMIN"])),
-              page("admin/brands", () => import("@/pages/admin/AdminBrandsPage"), user(["ADMIN"])),
-              page("admin/brands/:id", () => import("@/pages/admin/AdminBrandReviewPage"), user(["ADMIN"])),
+              page("admin/accounts", () => import("@/pages/admin/AdminAccountsPage"), user(["ADMIN"])),
+              page("admin/accounts/:id", () => import("@/pages/admin/AdminAccountReviewPage"), user(["ADMIN"])),
+              { path: "admin/brands", Component: AdminBrandsRedirect },
+              { path: "admin/brands/:id", Component: AdminBrandRedirect },
               page("admin/projects", () => import("@/pages/admin/AdminProjectsPage"), user(["ADMIN"])),
             ],
           },

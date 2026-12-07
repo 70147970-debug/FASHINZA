@@ -84,6 +84,7 @@ error keys and messages are identical to today.
 | `UNAUTHENTICATED` | 401 | no/expired/suspended session. Message `"Sign in to continue."`. Page loads → client navigates to `/login?next=<encodeURIComponent(pathname+search)>`; mutations → same navigation |
 | `ROLE_DENIED` | 403 | signed in but the role is not allowed (today: `redirect("/dashboard?denied=1")`). Message `"That page is not available for your account type."`. Client navigates to `/dashboard?denied=1` |
 | `PROFILE_INCOMPLETE` | 403 | non-admin whose profile is not completed hit a `requireOnboardedUser` endpoint (today: `redirect("/onboarding")`). Message `"Complete your profile to continue."` (never shown). Client navigates to `/onboarding` |
+| `FACTORY_NOT_APPROVED` | 403 | a factory that is not approved yet or was rejected tried to see opportunities or save a quotation (see "Account approval") |
 | `BRAND_NOT_APPROVED` | 403 | a brand that is not approved yet (`PENDING`) or was rejected tried to create, edit or submit a project (or add files / re-run matching). PENDING: `"Your brand is waiting for approval (usually 24–48 hours). You can create projects once it's approved."`; REJECTED: `"Your brand was not approved. Contact us if you think this is a mistake."` — show message (MERN addition, see "Brand approval") |
 | `FORBIDDEN` | 403 | domain refusal (`forbidden()` / suspended account at login / cross-site request) — show message |
 | `NOT_FOUND` | 404 | `"<What> was not found or you do not have access to it."` (`notFound()`); page loads render the not-found card |
@@ -220,7 +221,7 @@ server enforces the same rules again). "onboarded" = `requireOnboardedUser`, "us
 | `/factory` | onboarded MANUFACTURER | |
 | `/settings` | user | |
 | `/search` | onboarded | empty `q` → empty state without calling the API |
-| `/admin`, `/admin/*` | user ADMIN | includes `/admin/brands`, `/admin/brands/:id`, `/admin/projects` (MERN additions) |
+| `/admin`, `/admin/*` | user ADMIN | includes `/admin/accounts`, `/admin/accounts/:id`, `/admin/projects` (MERN additions; `/admin/brands*` redirect) |
 | `/sandbox-checkout/:ref` | user BRAND | |
 
 Signed-out visits to any gated page go to `/login?next=<path+search>` (today's `src/proxy.ts`). Role failures go
@@ -932,13 +933,58 @@ why."`. Errors: `NOT_FOUND` Factory; `CONFLICT` `"Only factories awaiting review
 Body: `reason`. Success: `"Verification revoked."`. Errors: `CONFLICT` `"Only verified factories can have
 verification revoked."`. Side effects: see `revokeVerification`. Page: `/admin/factories/:id`.
 
-##### Brand approval (MERN addition, `server/src/services/brand-approval.js`)
-New brands are `PENDING` until an administrator approves them (usually within 24–48 hours). Until then — and after a
-rejection — the brand can sign in and edit its company profile but gets `BRAND_NOT_APPROVED` for creating, editing
-or submitting projects, adding project files and re-running matching (`assertBrandApproved`, read from the database
-on every request, so decisions apply to open sessions); reading, cancelling and deleting drafts stay possible.
-Approved brands are shown as "Verified brand". Stored on `user`: `approvalStatus`, `approvalNote`,
-`approvalReviewedAt`, `approvalReviewedById` (a missing status counts as `APPROVED`).
+##### Account approval (MERN addition, `server/src/services/account-approval.js`)
+New **brands and factories** are `PENDING` until an administrator approves them (usually within 24–48 hours). Until
+then — and after a rejection — they can sign in and edit their profile (factories can also upload documents), but:
+- a brand gets `BRAND_NOT_APPROVED` for creating, editing or submitting projects, adding project files and re-running
+  matching (`assertBrandApproved`); reading, cancelling and deleting drafts stay possible;
+- a factory gets `FACTORY_NOT_APPROVED` (403) for `GET /api/opportunities`, `GET /api/opportunities/:projectId` and
+  saving or sending a quotation (`assertAccountApproved`). PENDING: `"Your factory account is under review (usually
+  24–48 hours). You can see projects and send quotations once it's approved."`; REJECTED: `"Your factory account was
+  not approved. Contact us if you think this is a mistake."`.
+Checks read the database on every request, so decisions apply to open sessions. Approving a factory also verifies it
+(`verificationStatus` `VERIFIED`); rejecting one sets `REJECTED` with the reason. Verifying a factory on the factory
+documents page (`POST /api/admin/factories/:id/verification`, `VERIFIED`) also approves its pending account.
+Registration tells every active administrator ("New brand awaiting approval" / "New factory awaiting approval", link
+`/admin/accounts/<userId>`, plus an email after the commit). A pending account older than 48 hours is **overdue**.
+Stored on `user`: `approvalStatus`, `approvalNote`, `approvalReviewedAt`, `approvalReviewedById`,
+`approvalInfoRequest`, `approvalInfoRequestedAt` (a missing status counts as `APPROVED`). `GET /api/auth/me` returns
+`approvalStatus`, `approvalNote`, `approvalInfoRequest`, `approvalInfoRequestedAt`.
+
+##### `GET /api/admin/accounts`
+Query: `role` (`BRAND`|`MANUFACTURER`; else both), `status` (absent → `PENDING`; an ApprovalStatus → that; anything
+else, e.g. `ALL` → every account), `q` (person, email, company or factory name), `page`. Response (`listAccounts`, 20
+per page; the pending view lists the **oldest** registration first, other views newest first): `{ items: [{ id, role,
+name, email, status, profileCompleted, createdAt, approvalStatus, approvalNote, approvalReviewedAt, infoRequestedAt,
+overdue, business: { name, country, city, website, socialLinks: <count>, verificationStatus (factories) } | null,
+activity: <projects for brands, quotations for factories> }], total, page, pages, counts: { PENDING, APPROVED,
+REJECTED, overdue } (same role and search), status, role }`. Page: `/admin/accounts`.
+
+##### `GET /api/admin/accounts/:id`
+Response (`getAccount`): `{ account: { id, role, name, email, status, statusReason, profileCompleted, createdAt,
+lastLoginAt, approvalStatus, approvalNote, approvalReviewedAt, approvalReviewedBy, infoRequest, infoRequestedAt,
+overdue }, profile: BrandProfile* | ManufacturerProfile* | null, factoryProfileId, activity: brands { projects,
+byStatus, recent, activeOrders } | factories { quotations, activeOrders }, documents: [{ id, type, status, fileName,
+certificationName, createdAt }] (factories) | null, history }`; brands also get the earlier `brand` and `projects`
+keys. Errors: `NOT_FOUND` `"Account was not found or you do not have access to it."`. Page: `/admin/accounts/:id`.
+
+##### `POST /api/admin/accounts/:id/approval`
+Body as for brands below (`decision`, `note`; rejecting needs a reason: `"Give a reason for rejecting the brand."` /
+`"…the factory."`). Success: `"Account approved. They have been notified by email and in the app."` / `"Account
+rejected. They have been told why."`. Side effects: approval fields (the information request is cleared), factory
+verification as above, audit `BRAND_*` / `FACTORY_APPROVED|FACTORY_REJECTED` (targetType `User`), notification
+("Your brand is approved" → `/projects/new`, "Your factory is approved" → `/opportunities`, or "… not approved" with
+the reason → `/dashboard`) and an email after the commit.
+
+##### `POST /api/admin/accounts/:id/request-info`
+Body: `message` (required, ≤ 1,000 characters: `"Write what you need from them."`). Only while `PENDING`, else
+`CONFLICT` `"You can only ask for more information while the account is waiting for review."`. Stores the message,
+audits `ACCOUNT_INFO_REQUESTED`, notifies ("Fashinza needs more information" → `/profile` or `/factory`) and emails
+the account holder. The account stays `PENDING`. Success: `"Request sent. They have been asked by email and in the
+app."`.
+
+The brand-only endpoints below are kept; `/admin/brands` and `/admin/brands/:id` pages redirect to
+`/admin/accounts?role=BRAND` and `/admin/accounts/:id`.
 
 ##### `GET /api/admin/brands`
 Query: `status`, `q` (person, email or company name), `page`. Status rule as for factories: **absent** → `PENDING`;
@@ -1283,7 +1329,7 @@ Totals: SERVER-A 35, SERVER-B 41, 76 endpoints. Overdue detection (§3.17) is SE
 
 Added after the port (accounts feature: brand approval, admin access, password reset codes; not counted above):
 `POST /api/auth/forgot-password/verify` (routes/auth.js), `GET /api/admin/brands`, `GET /api/admin/brands/:id`,
-`POST /api/admin/brands/:id/approval` (routes/admin.js → services/brand-approval.js), `GET /api/admin/projects`
+`POST /api/admin/brands/:id/approval` (routes/admin.js → services/account-approval.js), `GET|POST /api/admin/accounts…`, `GET /api/admin/projects`
 (routes/admin.js → services/admin.js `listAllProjects`).
 
 Origin of each endpoint (today's code): auth → `src/app/(auth)/actions.ts`, `(app)/layout.tsx`; profile →

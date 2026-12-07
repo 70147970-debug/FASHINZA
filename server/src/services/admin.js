@@ -77,6 +77,8 @@ export async function listUsers(actor, f = {}) {
       createdAt: u.createdAt,
       lastLoginAt: u.lastLoginAt ?? null,
       profileCompleted: u.profileCompleted,
+      // Account approval (services/account-approval.js); a missing value counts as APPROVED.
+      approvalStatus: u.approvalStatus ?? "APPROVED",
       brandProfile: bp ? { companyName: bp.companyName } : null,
       manufacturerProfile: mp ? { id: idOf(mp._id), businessName: mp.businessName, verificationStatus: mp.verificationStatus } : null,
     };
@@ -232,6 +234,15 @@ export async function decideVerification(actor, profileId, decision, reason) {
       { $set: { verificationStatus: decision, verificationNote: reason, verifiedAt: decision === "VERIFIED" ? new Date() : null } },
       { session },
     );
+    // Verifying a factory whose account is still waiting for review also approves the account
+    // (services/account-approval.js), so the two reviews never disagree.
+    if (decision === "VERIFIED") {
+      await User.updateOne(
+        { _id: profile.userId, approvalStatus: "PENDING" },
+        { $set: { approvalStatus: "APPROVED", approvalReviewedAt: new Date(), approvalReviewedById: toObjectId(actor.id) }, $unset: { approvalInfoRequest: "", approvalInfoRequestedAt: "" } },
+        { session },
+      );
+    }
     await audit(session, { actorId: actor.id, action: `FACTORY_${decision}`, targetType: "ManufacturerProfile", targetId: idOf(id), reason });
     await notify(
       session,
@@ -413,8 +424,8 @@ export async function resolveAuditTargets(items) {
     const org = mp?.businessName ?? userBrands.get(id)?.companyName;
     out[id] = {
       name: org ? `${u.name} (${org})` : u.name,
-      // Brands have their own review page (brand approval); other accounts open the users list.
-      href: mp ? `/admin/factories/${idOf(mp._id)}` : userBrands.has(id) ? `/admin/brands/${id}` : `/admin/users?q=${encodeURIComponent(u.name)}`,
+      // Brands and factories open their account review page; other accounts open the users list.
+      href: mp || userBrands.has(id) ? `/admin/accounts/${id}` : `/admin/users?q=${encodeURIComponent(u.name)}`,
     };
   }
   for (const [id, p] of profiles) out[id] = { name: p.businessName, href: `/admin/factories/${id}` };

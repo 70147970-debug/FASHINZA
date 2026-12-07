@@ -2,7 +2,7 @@
  * Accounts (port of src/server/services/accounts.ts): registration, sign-in, password reset and change.
  * Account suspension (setUserStatus) lives in services/admin.js (SERVER-B), per docs/api.md §5.
  *
- * MERN additions: new brands start PENDING approval (services/brand-approval.js), and a forgotten password is
+ * MERN additions: new brands and factories start PENDING approval (services/account-approval.js), and a forgotten password is
  * reset with a 6-digit code sent by email (createPasswordResetCode → verifyPasswordResetCode → resetPassword)
  * instead of a reset link.
  */
@@ -22,7 +22,7 @@ import { Notification } from "../models/Notification.js";
 import { Session } from "../models/Session.js";
 import { User } from "../models/User.js";
 import { Verification } from "../models/Verification.js";
-import { approvalOf, emailAdminsAboutNewBrand, notifyAdminsOfNewBrand } from "./brand-approval.js";
+import { approvalOf, emailAdminsAboutNewAccount, notifyAdminsOfNewAccount } from "./account-approval.js";
 
 /** A reset code works for 10 minutes and for at most 5 guesses; the token it unlocks works for 15 minutes. */
 export const RESET_CODE_TTL_MINUTES = 10;
@@ -42,9 +42,9 @@ export const RESET_MESSAGES = Object.freeze({
 
 /**
  * Creates the user, its password credential and an empty organisation profile in one transaction.
- * A new BRAND starts PENDING approval and every administrator is told (in the app, and by email after the
- * commit). `options.approved` is for trusted callers only (the demo seed): the brand is created APPROVED and the
- * administrators are not asked to review it.
+ * A new BRAND or MANUFACTURER starts PENDING approval and every administrator is told (in the app, and by email
+ * after the commit). `options.approved` is for trusted callers only (the demo seed): the account is created
+ * APPROVED and the administrators are not asked to review it.
  * @param {{ role: "BRAND" | "MANUFACTURER", name: string, organization: string, email: string, password: string }} input
  * @param {{ approved?: boolean }} [options]
  * @returns {Promise<string>} the new user id
@@ -56,13 +56,13 @@ export async function registerAccount(input, options = {}) {
   const userId = new mongoose.Types.ObjectId();
   const id = userId.toHexString();
   const isBrand = input.role === "BRAND";
-  const preApproved = isBrand && options.approved === true;
-  const pending = isBrand && !preApproved;
+  const preApproved = options.approved === true;
+  const pending = !preApproved;
   /** @type {string[]} */
   let adminEmails = [];
   try {
     await withTransaction(async (session) => {
-      // Brands wait for an administrator's approval before they can create projects (services/brand-approval.js).
+      // Brands and factories wait for an administrator's approval (services/account-approval.js).
       const approval = pending ? { approvalStatus: "PENDING" } : preApproved ? { approvalStatus: "APPROVED", approvalReviewedAt: new Date() } : {};
       await User.create([{ _id: userId, name: input.name, email: input.email, role: input.role, ...approval }], opts(session));
       await Account.create([{ accountId: id, providerId: "credential", userId, password: passwordHash }], opts(session));
@@ -91,21 +91,23 @@ export async function registerAccount(input, options = {}) {
         id,
         "SYSTEM",
         "Welcome to Fashinza",
-        pending
-          ? "Complete your company profile. Fashinza checks every new brand within 24–48 hours; you can create production projects once your brand is approved."
-          : isBrand
-            ? "Complete your company profile to create your first production project."
+        isBrand
+          ? pending
+            ? "Complete your company profile. Fashinza checks every new brand within 24–48 hours; you can create production projects once your brand is approved."
+            : "Complete your company profile to create your first production project."
+          : pending
+            ? "Complete your factory profile and upload your business registration. Fashinza reviews every new factory within 24–48 hours; you can receive projects and send quotations once it's approved."
             : "Complete your factory profile and upload documents to request verification.",
         "/onboarding",
       );
-      if (pending) adminEmails = await notifyAdminsOfNewBrand(session, { id, name: input.name, email: input.email, organization: input.organization });
+      if (pending) adminEmails = await notifyAdminsOfNewAccount(session, { id, name: input.name, email: input.email, organization: input.organization, role: input.role });
     });
   } catch (e) {
     // Unique violation from a concurrent registration with the same email.
     if (isDuplicateKeyError(e)) throw new AppError("An account with this email already exists.", "CONFLICT", { email: "An account with this email already exists." });
     throw e;
   }
-  if (pending) emailAdminsAboutNewBrand(adminEmails, { id, name: input.name, email: input.email, organization: input.organization });
+  if (pending) emailAdminsAboutNewAccount(adminEmails, { id, name: input.name, email: input.email, organization: input.organization, role: input.role });
   return id;
 }
 
@@ -235,7 +237,7 @@ export async function currentUserSummary(actor) {
       : actor.role === "MANUFACTURER"
         ? ManufacturerProfile.findOne({ userId }, { businessName: 1 }).lean().then((p) => p?.businessName ?? null)
         : Promise.resolve("Fashinza administration"),
-    User.findById(userId, { approvalStatus: 1, approvalNote: 1 }).lean(),
+    User.findById(userId, { approvalStatus: 1, approvalNote: 1, approvalInfoRequest: 1, approvalInfoRequestedAt: 1 }).lean(),
   ]);
   return {
     id: actor.id,
@@ -245,8 +247,10 @@ export async function currentUserSummary(actor) {
     profileCompleted: actor.profileCompleted,
     org,
     unread,
-    // Brand approval (services/brand-approval.js); manufacturers and administrators are always APPROVED.
+    // Account approval (services/account-approval.js); administrators are always APPROVED.
     approvalStatus: approvalOf(approval),
     approvalNote: approval?.approvalNote ?? null,
+    approvalInfoRequest: approval?.approvalInfoRequest ?? null,
+    approvalInfoRequestedAt: approval?.approvalInfoRequestedAt ?? null,
   };
 }

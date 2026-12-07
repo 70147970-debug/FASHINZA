@@ -15,7 +15,7 @@ function initialsOf(name) {
 /**
  * Initials avatar for people (round) and organisations (square), set in the display serif (font-display). Decorative by default:
  * the name should also appear as text next to it.
- * Tones: `accent` (forest-green accent tint), `ink` (solid), `neutral`.
+ * Tones: `accent` (wine accent tint), `ink` (solid), `neutral`.
  */
 export function Avatar({ name, shape = "circle", size = "md", tone = "accent", className }) {
   return (

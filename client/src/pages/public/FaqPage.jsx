@@ -34,7 +34,7 @@ export default function FaqPage() {
                         className="flex min-h-11 items-center justify-between gap-2 border-b border-line text-ink transition-colors duration-150 hover:text-accent-strong"
                       >
                         {title(g)}
-                        <span className="tabular font-display italic text-ink-muted">{FAQ.filter((f) => f.group === g).length}</span>
+                        <span className="tabular text-ink-muted">{FAQ.filter((f) => f.group === g).length}</span>
                       </a>
                     </li>
                   ))}
@@ -46,7 +46,7 @@ export default function FaqPage() {
             {groups.map((g) => (
               <section key={g} aria-labelledby={`faq-${g}`} className="scroll-mt-24">
                 <h2 id={`faq-${g}`} className="mb-5 flex scroll-mt-24 items-baseline gap-3 font-display text-[1.75rem] font-medium tracking-[-0.02em] text-ink">
-                  <span className="font-display text-base italic text-accent-strong tabular" aria-hidden>
+                  <span className="text-sm font-semibold text-accent-strong tabular" aria-hidden>
                     {String(groups.indexOf(g) + 1).padStart(2, "0")}
                   </span>
                   {title(g)}

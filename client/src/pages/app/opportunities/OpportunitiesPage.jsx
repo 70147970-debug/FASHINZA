@@ -6,6 +6,7 @@ import { ScoreRing } from "@/components/projects/match-card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageMeta } from "@/components/meta";
+import { AccountApprovalNotice, accountIsApproved } from "@/components/app/account-approval";
 import { loadData, searchOf } from "@/lib/data";
 import { PROJECT_STATUS, QUOTATION_STATUS, categoryLabel } from "@fashinza/shared/labels.js";
 import { formatDate, formatNumber, relativeDays } from "@fashinza/shared/format.js";
@@ -19,7 +20,9 @@ const FILTERS = [
   { value: "all", label: "All, including closed" },
 ];
 
-export async function loader({ request }) {
+export async function loader({ request, user }) {
+  // A factory waiting for account approval (or rejected) sees the approval notice; the API would refuse anyway.
+  if (!accountIsApproved(user)) return { locked: true, actor: user };
   const sp = searchOf(request);
   const filter = ["new", "open", "all"].includes(sp.filter ?? "") ? sp.filter : "open";
   const data = await loadData("/api/opportunities", { request, query: { filter, q: sp.q, page: Number(sp.page) || 1 } });
@@ -27,7 +30,20 @@ export async function loader({ request }) {
 }
 
 export default function OpportunitiesPage() {
-  const { data, sp, filter } = useLoaderData();
+  const loaded = useLoaderData();
+  if (loaded.locked) {
+    return (
+      <>
+        <PageMeta title="Opportunities" />
+        <PageHeader title="Opportunities" description="Brand projects that your factory meets every requirement of." />
+        <AccountApprovalNotice user={loaded.actor} />
+      </>
+    );
+  }
+  return <OpportunityList {...loaded} />;
+}
+
+function OpportunityList({ data, sp, filter }) {
   const verified = data.verified;
   const viewHref = (f) => {
     const q = new URLSearchParams(Object.entries({ filter: f === "open" ? undefined : f, q: sp.q }).filter(([, x]) => x));

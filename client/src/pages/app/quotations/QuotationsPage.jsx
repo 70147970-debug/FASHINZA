@@ -7,23 +7,25 @@ import { PageMeta } from "@/components/meta";
 import { loadData, searchOf } from "@/lib/data";
 import { QUOTATION_STATUS, categoryLabel } from "@fashinza/shared/labels.js";
 import { formatDate, formatMoney } from "@fashinza/shared/format.js";
+import { AccountApprovalNotice } from "@/components/app/account-approval";
 
 /** /quotations — port of src/app/(app)/quotations/page.tsx (gate: onboarded MANUFACTURER). */
 
-export async function loader({ request }) {
+export async function loader({ request, user }) {
   const sp = searchOf(request);
   const status = sp.status && sp.status in QUOTATION_STATUS ? sp.status : undefined;
   const data = await loadData("/api/quotations", { request, query: { status, page: Number(sp.page) || 1 } });
-  return { data, status };
+  return { data, status, actor: user };
 }
 
 export default function QuotationsPage() {
-  const { data, status } = useLoaderData();
+  const { data, status, actor } = useLoaderData();
   const href = (q) => (q.status === "ACCEPTED" && q.project.order ? `/orders/${q.project.order.id}` : `/opportunities/${q.project.id}`);
   return (
     <>
       <PageMeta title="Quotations" />
       <PageHeader title="Quotations" description="Every quotation you have drafted or sent, with its current status." />
+      <AccountApprovalNotice user={actor} />
       <StatusTabs
         basePath="/quotations"
         label="Quotation status"

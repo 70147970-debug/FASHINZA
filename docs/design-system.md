@@ -1,24 +1,27 @@
-# Fashinza design system — "Atelier"
+# Fashinza design system — "Pinked"
 
 The reference for every screen in the app and the public website. Fashinza is a **fashion-manufacturing**
-business (garment manufacturing, factory sourcing, sample development, quality inspection); the interface
-looks like a premium fashion house that runs a precise production floor: deep charcoal on warm ivory, white
-cards, Playfair Display editorial headings over Inter, muted taupe rules, real garment photography and one
-disciplined forest-green accent. Light and dark themes are both first-class. Positioning and copy rules are in
-`docs/website-brief.md` (never describe Fashinza as software, a tech marketplace or SaaS).
+business (garment manufacturing, factory sourcing, sample development, quality inspection). The palette follows the
+client's 60 / 30 / 10 split: brand blue #5E86C2 for the big surfaces, mint #D7F4F1 for the canvas, teal #2B8F89 for
+actions, with navy #10233F text and white cards. One typeface (Schibsted Grotesk), sentence case, minimal layouts,
+and a pinked (zigzag) edge as the signature. Light and dark themes are both first-class. Positioning and copy rules
+are in `docs/website-brief.md`.
 
-- Tokens and type utilities: `src/app/globals.css`
-- Photography: `src/lib/images.ts` (`PHOTOS`), `src/components/ui/photo.tsx` (`<Photo>`), files and credits in
-  `public/images` (`CREDITS.md`)
-- Theme system: `src/components/theme/*` (inline no-flash script, `ThemeSync`, `ThemeToggle`, `ThemeSegmented`)
-- UI kit: `src/components/ui/*`
-- App building blocks: `src/components/app/primitives.tsx`
-- Shell: `src/components/app/app-shell.tsx` (navigation in `nav.ts`)
-- Status label/tone maps: `src/lib/labels.ts`
+> December 2026: this replaces the earlier "Atelier", "Editorial" and "Professional" styles. Where a section below
+> still names old fonts or colours, the token names and rules are unchanged; only their values moved. The values,
+> the `on-brand` and `pinked-bottom` utilities and the contrast rules live in `client/src/styles/globals.css`.
 
-Brand palette: **deep charcoal #202020 · warm ivory #F8F6F1 · muted taupe #B7A895 · forest green #536B55 ·
-white #FFFFFF**. Components never use these hex values directly: they are expressed through the semantic
-tokens in section 3.
+- Tokens and type utilities: `client/src/styles/globals.css`
+- Photography: `shared/src/images.js` (`PHOTOS`), `client/src/components/ui/photo.jsx` (`<Photo>`), files and
+  credits in `public/images` (`CREDITS.md`)
+- Theme system: `client/src/components/theme/*`
+- UI kit: `client/src/components/ui/*`
+- App building blocks: `client/src/components/app/primitives.jsx`
+- Shell: `client/src/components/app/app-shell.jsx` (navigation in `nav.js`)
+- Status label/tone maps: `shared/src/labels.js`
+
+Brand palette: **blue #5E86C2 (60%) · mint #D7F4F1 (30%) · teal #2B8F89 (10%) · navy #10233F · white #FFFFFF**. Components
+never use these hex values directly: they are expressed through the semantic tokens in section 3.
 
 ## 1. Principles
 

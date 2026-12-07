@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
-// Inter (variable) — imported by src/app/layout.tsx in the Next app; Playfair Display is imported by globals.css.
-import "@fontsource-variable/inter";
+// Schibsted Grotesk (variable weight): the one typeface for headings and text.
+import "@fontsource-variable/schibsted-grotesk/wght.css";
 import "./styles/globals.css";
 import { createRouter } from "./router";
 

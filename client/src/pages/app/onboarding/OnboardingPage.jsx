@@ -3,7 +3,7 @@ import { BadgeCheck, ClipboardList, Eye, FileCheck2, ShieldCheck, Sparkles } fro
 import { loadJson } from "@/lib/api";
 import { PageHeader, Panel } from "@/components/app/primitives";
 import { BrandProfileForm, FactoryProfileForm } from "@/components/profile/profile-forms";
-import { BrandApprovalNotice } from "@/components/app/brand-approval";
+import { BrandApprovalNotice } from "@/components/app/account-approval";
 import { cn } from "@fashinza/shared/utils.js";
 import { PageMeta } from "@/components/meta";
 
@@ -12,7 +12,15 @@ import { PageMeta } from "@/components/meta";
  * BRAND: GET /api/profile/brand; MANUFACTURER: GET /api/profile/factory.
  */
 export async function loader({ request, user }) {
-  const actor = { role: user.role, name: user.name, email: user.email, approvalStatus: user.approvalStatus, approvalNote: user.approvalNote, profileCompleted: user.profileCompleted };
+  const actor = {
+    role: user.role,
+    name: user.name,
+    email: user.email,
+    approvalStatus: user.approvalStatus,
+    approvalNote: user.approvalNote,
+    approvalInfoRequest: user.approvalInfoRequest,
+    profileCompleted: user.profileCompleted,
+  };
   const { profile } = await loadJson(user.role === "BRAND" ? "/api/profile/brand" : "/api/profile/factory", { request });
   return { actor, p: profile };
 }
@@ -41,9 +49,10 @@ export default function OnboardingPage() {
 
   return (
     <OnboardingLayout
-      steps={["Factory profile", "Documents and verification"]}
+      steps={["Factory profile", "Account review", "Receive projects"]}
       title="Set up your factory profile"
-      description="Your profile decides which projects you are matched to. Next you will upload documents and request verification — only verified factories receive opportunities."
+      description="Your profile decides which projects you are matched to. Fashinza reviews every new factory within 24–48 hours; once it's approved you receive matching projects and can send quotations."
+      notice={<BrandApprovalNotice user={actor} profileLink={false} />}
       aside={[
         {
           icon: Sparkles,
@@ -51,7 +60,7 @@ export default function OnboardingPage() {
           text: "Categories, processes, minimum order, capacity and lead time decide which projects you see.",
         },
         { icon: FileCheck2, title: "Next: documents", text: "Upload your business registration and any certifications such as GOTS or OEKO-TEX." },
-        { icon: ShieldCheck, title: "Then verification", text: "An administrator reviews your documents. Only verified factories receive opportunities." },
+        { icon: ShieldCheck, title: "Then the review", text: "An administrator checks your factory within 24–48 hours and tells you by email and in the app." },
       ]}
     >
       <FactoryProfileForm

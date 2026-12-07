@@ -15,7 +15,7 @@ import {
   Timer,
 } from "lucide-react";
 import { EmptyState, Metric, MetricStrip, PageHeader, Panel, ProgressBar, StatusBadge } from "@/components/app/primitives";
-import { BrandApprovalNotice, CreateProjectButton, brandIsApproved } from "@/components/app/brand-approval";
+import { AccountApprovalNotice, BrandApprovalNotice, CreateProjectButton, accountIsApproved, brandIsApproved } from "@/components/app/account-approval";
 import { ProjectProgress } from "@/components/projects/project-progress";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
@@ -56,7 +56,7 @@ export default function DashboardPage() {
           That page is not available for your account type.
         </Alert>
       )}
-      {actor.role === "BRAND" ? <BrandHome actor={actor} d={d} welcome={welcome} /> : <ManufacturerHome d={d} />}
+      {actor.role === "BRAND" ? <BrandHome actor={actor} d={d} welcome={welcome} /> : <ManufacturerHome actor={actor} d={d} />}
     </>
   );
 }
@@ -394,15 +394,19 @@ function turnOf(o) {
   return m?.isDelayed ? "delayed" : m?.status === "AWAITING_APPROVAL" ? "brand" : "factory";
 }
 
-function ManufacturerHome({ d }) {
+function ManufacturerHome({ actor, d }) {
   const status = d.profile?.verificationStatus;
   const verified = status === "VERIFIED";
+  // A factory waiting for account approval sees the approval notice instead of the "request verification" task:
+  // approving the account verifies the factory.
+  const approved = accountIsApproved(actor);
   // Whose move it is on every open order before delivery (uncapped), so the count and the row badges agree.
   const yourTurn = d.stageStates.filter((o) => turnOf(o) === "factory").length;
   const awaitingBrand = d.stageStates.filter((o) => turnOf(o) === "brand").length;
 
   const attention = compact([
-    !verified &&
+    approved &&
+      !verified &&
       status !== "PENDING" && {
         key: "verify",
         icon: ShieldCheck,
@@ -470,14 +474,17 @@ function ManufacturerHome({ d }) {
         description="Opportunities, quotations and the production work waiting for you."
         meta={d.profile && <StatusBadge map={VERIFICATION_STATUS} value={d.profile.verificationStatus} />}
         actions={
-          <Button asChild variant="outline">
-            <Link to="/opportunities">
-              <FileSearch /> View opportunities
-            </Link>
-          </Button>
+          approved && (
+            <Button asChild variant="outline">
+              <Link to="/opportunities">
+                <FileSearch /> View opportunities
+              </Link>
+            </Button>
+          )
         }
       />
-      {status === "PENDING" && (
+      <AccountApprovalNotice user={actor} />
+      {approved && status === "PENDING" && (
         <Alert tone="info" className="mb-6">
           Your verification request is being reviewed. You will start receiving matched projects once it is approved.
         </Alert>

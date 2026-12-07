@@ -14,6 +14,7 @@ import { PageMeta } from "@/components/meta";
 import { decimalFixed, decimalText, loadData } from "@/lib/data";
 import { PROJECT_STATUS, QUOTATION_STATUS, categoryLabel, sampleRequestSummary } from "@fashinza/shared/labels.js";
 import { formatDate, formatDateTime, formatMoney, formatNumber, isoDateInDays, relativeDays } from "@fashinza/shared/format.js";
+import { AccountApprovalNotice, accountIsApproved } from "@/components/app/account-approval";
 
 /** Static page title, also shown when the record is not found (AppErrorBoundary). */
 export const handle = { title: "Opportunity" };
@@ -26,12 +27,26 @@ const TABS = ["quote", "brief", "files", "match"];
 const LEGACY_HASHES = { quote: "quote", requirements: "brief" };
 
 export async function loader({ request, params, user }) {
+  if (!accountIsApproved(user)) return { locked: true, actor: user };
   const data = await loadData(`/api/opportunities/${params.id}`, { request });
   return { ...data, actor: user };
 }
 
 export default function OpportunityPage() {
-  const { match, project, quotation, profile, actor } = useLoaderData();
+  const loaded = useLoaderData();
+  if (loaded.locked) {
+    return (
+      <>
+        <PageMeta title="Opportunity" />
+        <PageHeader title="Opportunity" description="Brand projects open once Fashinza approves your factory." />
+        <AccountApprovalNotice user={loaded.actor} />
+      </>
+    );
+  }
+  return <Opportunity {...loaded} />;
+}
+
+function Opportunity({ match, project, quotation, profile, actor }) {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const tab = resolveTab(searchParams.get("tab") ?? undefined, TABS, "quote");

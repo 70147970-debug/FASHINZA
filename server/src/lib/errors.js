@@ -13,6 +13,8 @@ export const STATUS = Object.freeze({
   FORBIDDEN: 403,
   /** A brand that is not approved yet (or was rejected) tried to create, edit or submit a project. */
   BRAND_NOT_APPROVED: 403,
+  /** A factory that is not approved yet (or was rejected) tried to see opportunities or send a quotation. */
+  FACTORY_NOT_APPROVED: 403,
   NOT_FOUND: 404,
   CONFLICT: 409,
   PAYLOAD_TOO_LARGE: 413,

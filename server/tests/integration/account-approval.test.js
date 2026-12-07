@@ -1,5 +1,5 @@
 /**
- * Brand approval (MERN addition, services/brand-approval.js): new brands start PENDING, cannot create, edit or
+ * Brand approval (MERN addition, services/account-approval.js): new brands start PENDING, cannot create, edit or
  * submit projects until an administrator approves them (403 BRAND_NOT_APPROVED), and every decision is audited
  * and sent to the brand. Also covers the administrators' read-only access to every project and order.
  */
@@ -23,7 +23,21 @@ vi.mock("../../src/lib/mail.js", async (importOriginal) => {
 const { createApp } = await import("../../src/app.js");
 const { registerAccount, currentUserSummary } = await import("../../src/services/accounts.js");
 const { addAttachment, cancelProject, deleteDraft, getProject, saveProject, submitProject } = await import("../../src/services/projects.js");
-const { assertBrandApproved, countBrandsByApproval, decideBrandApproval, getBrand, listBrands } = await import("../../src/services/brand-approval.js");
+const {
+  assertAccountApproved,
+  assertBrandApproved,
+  countAccountsByApproval,
+  countBrandsByApproval,
+  decideAccountApproval,
+  decideBrandApproval,
+  getAccount,
+  getBrand,
+  listAccounts,
+  listBrands,
+  requestAccountInfo,
+} = await import("../../src/services/account-approval.js");
+const { getOpportunity, listOpportunities } = await import("../../src/services/opportunities.js");
+const { ManufacturerProfile } = await import("../../src/models/index.js");
 const { listAllProjects } = await import("../../src/services/admin.js");
 const { adminDashboard } = await import("../../src/services/dashboard.js");
 const { getOrder } = await import("../../src/services/orders.js");
@@ -44,24 +58,27 @@ beforeEach(async () => {
 const app = createApp({ clientDistDir: "/nonexistent-client-dist", publicDir: "/nonexistent-public" });
 
 describe("registration", () => {
-  it("creates brands PENDING, tells every active administrator and keeps other accounts approved", async () => {
+  it("creates brands and factories PENDING and tells every active administrator about each", async () => {
     const admin = await makeAdmin();
     const second = await makeAdmin();
     await User.updateOne({ _id: second.id }, { $set: { status: "SUSPENDED" } });
     const id = await registerAccount({ role: "BRAND", name: "Ayesha Khan", organization: "Loom & Line", email: "ayesha@example.test", password: PASSWORD, confirmPassword: PASSWORD });
     expect(await User.findById(id).lean()).toMatchObject({ approvalStatus: "PENDING" });
     const notes = await Notification.find({ userId: admin.id }).lean();
-    expect(notes).toEqual([expect.objectContaining({ title: "New brand awaiting approval", link: `/admin/brands/${id}` })]);
+    expect(notes).toEqual([expect.objectContaining({ title: "New brand awaiting approval", link: `/admin/accounts/${id}` })]);
     expect(await Notification.countDocuments({ userId: second.id })).toBe(0);
     // The administrators' email is sent after the transaction.
     expect(mail.sent).toEqual([expect.objectContaining({ to: [admin.email], subject: "New brand awaiting approval: Loom & Line" })]);
-    expect(mail.sent[0].text).toContain(`/admin/brands/${id}`);
+    expect(mail.sent[0].text).toContain(`/admin/accounts/${id}`);
     // The brand's own welcome notification explains the review.
     expect((await Notification.findOne({ userId: id }).lean()).message).toMatch(/within 24–48 hours/);
 
-    const factory = await makeUser("MANUFACTURER");
-    expect(await User.findById(factory.id).lean()).toMatchObject({ approvalStatus: "APPROVED" });
-    expect(await Notification.countDocuments({ userId: admin.id })).toBe(1);
+    // Factories wait for approval too.
+    const factory = await makeUser("MANUFACTURER", "Indus Knits");
+    expect(await User.findById(factory.id).lean()).toMatchObject({ approvalStatus: "PENDING" });
+    expect(await Notification.findOne({ userId: admin.id, link: `/admin/accounts/${factory.id}` }).lean()).toMatchObject({ title: "New factory awaiting approval" });
+    expect(mail.sent.map((m) => m.subject)).toContain("New factory awaiting approval: Indus Knits");
+    expect((await Notification.findOne({ userId: factory.id }).lean()).message).toMatch(/reviews every new factory within 24–48 hours/);
   });
 
   it("lets trusted callers (the demo seed) create an approved brand without a review request", async () => {
@@ -191,15 +208,18 @@ describe("administrator decisions", () => {
     await expect(getBrand(admin, "not-an-id")).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
-  it("lists brands by approval status, newest first, with search and tab counts", async () => {
+  it("lists brands by approval status (pending oldest first), with search and tab counts", async () => {
     const admin = await makeAdmin();
     const older = await makeBrand({ approved: false });
     const approved = await makeBrand();
     const newer = await makeBrand({ approved: false });
-    await User.updateOne({ _id: older.id }, { $set: { createdAt: new Date(Date.now() - 3 * 86400000) } });
+    // Mongoose ignores updates to createdAt, so back-date it in the collection directly.
+    await User.collection.updateOne({ _id: (await User.findById(older.id))._id }, { $set: { createdAt: new Date(Date.now() - 3 * 86400000) } });
     const pending = await listBrands(admin, { status: "PENDING" });
-    expect(pending.items.map((b) => b.id)).toEqual([newer.id, older.id]);
-    expect(pending.items[0]).toMatchObject({ approvalStatus: "PENDING", projectCount: 0, brandProfile: { companyName: expect.stringMatching(/^Brand /) } });
+    // The pending queue puts the longest wait first; the older one is past the 48-hour promise.
+    expect(pending.items.map((b) => b.id)).toEqual([older.id, newer.id]);
+    expect(pending.items[0]).toMatchObject({ role: "BRAND", approvalStatus: "PENDING", overdue: true, activity: 0, business: { name: expect.stringMatching(/^Brand /) } });
+    expect(pending.items[1]).toMatchObject({ overdue: false });
     expect((await listBrands(admin, { status: "APPROVED" })).items.map((b) => b.id)).toEqual([approved.id]);
     expect((await listBrands(admin, {})).total).toBe(3);
     expect(await countBrandsByApproval(admin)).toEqual({ PENDING: 2, APPROVED: 1, REJECTED: 0 });
@@ -275,5 +295,88 @@ describe("administrators can open every project and order", () => {
     // Read-only: administrators cannot change a brand's project.
     const save = await sameOrigin(request(app).post("/api/projects/save-step")).set("Cookie", cookie).send({ step: 1, projectId: draftId, name: "Changed", category: "DENIM" });
     expect(save.body.error.code).toBe("ROLE_DENIED");
+  });
+});
+
+describe("factory approval", () => {
+  const FACTORY_PENDING = "Your factory account is under review (usually 24–48 hours). You can see projects and send quotations once it's approved.";
+
+  it("keeps a pending factory away from opportunities and quotations, then approval verifies it", async () => {
+    const admin = await makeAdmin();
+    const factory = await makeFactory(admin, { approved: false, verify: false });
+    await expect(assertAccountApproved(factory)).rejects.toMatchObject({ code: "FACTORY_NOT_APPROVED", message: FACTORY_PENDING });
+    await expect(listOpportunities(factory)).rejects.toMatchObject({ code: "FACTORY_NOT_APPROVED" });
+    await expect(getOpportunity(factory, "000000000000000000000000")).rejects.toMatchObject({ code: "FACTORY_NOT_APPROVED" });
+    const cookie = await sessionCookie(factory.id);
+    const res = await request(app).get("/api/opportunities").set("Cookie", cookie);
+    expect(res.status).toBe(403);
+    expect(res.body.error).toEqual({ code: "FACTORY_NOT_APPROVED", message: FACTORY_PENDING });
+    // The session summary tells the client.
+    expect(await currentUserSummary(factory)).toMatchObject({ approvalStatus: "PENDING" });
+
+    await decideAccountApproval(admin, factory.id, "APPROVED", "Registry entry checked.");
+    expect(await User.findById(factory.id).lean()).toMatchObject({ approvalStatus: "APPROVED", approvalNote: "Registry entry checked." });
+    expect(await ManufacturerProfile.findOne({ userId: factory.id }).lean()).toMatchObject({ verificationStatus: "VERIFIED" });
+    await expect(listOpportunities(factory)).resolves.toMatchObject({ items: [] });
+    expect(await Notification.findOne({ userId: factory.id, title: "Your factory is approved" }).lean()).toMatchObject({ link: "/opportunities" });
+    expect(mail.sent.at(-1)).toMatchObject({ to: factory.email, subject: "Your factory is approved on Fashinza" });
+    expect(await AuditLog.findOne({ action: "FACTORY_APPROVED", targetId: factory.id }).lean()).toMatchObject({ reason: "Registry entry checked." });
+  });
+
+  it("rejecting a factory needs a reason and withdraws its verification", async () => {
+    const admin = await makeAdmin();
+    const factory = await makeFactory(admin);
+    await User.updateOne({ _id: factory.id }, { $set: { approvalStatus: "PENDING" } });
+    await expect(decideAccountApproval(admin, factory.id, "REJECTED", " ")).rejects.toMatchObject({ code: "INVALID", message: "Give a reason for rejecting the factory." });
+    await decideAccountApproval(admin, factory.id, "REJECTED", "No factory at the listed address.");
+    expect(await ManufacturerProfile.findOne({ userId: factory.id }).lean()).toMatchObject({ verificationStatus: "REJECTED", verificationNote: "No factory at the listed address." });
+    await expect(listOpportunities(factory)).rejects.toMatchObject({ code: "FACTORY_NOT_APPROVED", message: /was not approved/ });
+  });
+
+  it("verifying a factory's documents also approves its pending account", async () => {
+    const admin = await makeAdmin();
+    const factory = await makeFactory(admin, { approved: false });
+    expect(await User.findById(factory.id).lean()).toMatchObject({ approvalStatus: "APPROVED" });
+  });
+
+  it("asks a pending account for more information without deciding", async () => {
+    const admin = await makeAdmin();
+    const brand = await makeBrand({ approved: false });
+    await expect(requestAccountInfo(admin, brand.id, "  ")).rejects.toMatchObject({ code: "INVALID" });
+    await requestAccountInfo(admin, brand.id, "Please add your website or Instagram page.");
+    expect(await User.findById(brand.id).lean()).toMatchObject({ approvalStatus: "PENDING", approvalInfoRequest: "Please add your website or Instagram page." });
+    expect(await currentUserSummary(brand)).toMatchObject({ approvalInfoRequest: "Please add your website or Instagram page." });
+    expect(await Notification.findOne({ userId: brand.id, title: "Fashinza needs more information" }).lean()).toMatchObject({ link: "/profile" });
+    expect(mail.sent.at(-1)).toMatchObject({ to: brand.email, subject: "Fashinza needs more information to approve your account" });
+    // A decision clears the request; asking again after a decision is refused.
+    await decideAccountApproval(admin, brand.id, "APPROVED");
+    expect((await User.findById(brand.id).lean()).approvalInfoRequest).toBeUndefined();
+    await expect(requestAccountInfo(admin, brand.id, "More?")).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("lists brands and factories in one queue with role filters, counts and the review page", async () => {
+    const admin = await makeAdmin();
+    const brand = await makeBrand({ approved: false });
+    const factory = await makeFactory(admin, { approved: false, verify: false });
+    await User.collection.updateOne({ _id: (await User.findById(factory.id))._id }, { $set: { createdAt: new Date(Date.now() - 3 * 86400000) } });
+    const queue = await listAccounts(admin, { status: "PENDING" });
+    expect(queue.items.map((a) => a.id)).toEqual([factory.id, brand.id]);
+    expect(queue.items[0]).toMatchObject({ role: "MANUFACTURER", overdue: true, business: { name: expect.stringMatching(/^Factory /), verificationStatus: "UNSUBMITTED" } });
+    expect((await listAccounts(admin, { status: "PENDING", role: "MANUFACTURER" })).items.map((a) => a.id)).toEqual([factory.id]);
+    expect(await countAccountsByApproval(admin)).toEqual({ PENDING: 2, APPROVED: 0, REJECTED: 0, overdue: 1 });
+    const review = await getAccount(admin, factory.id);
+    expect(review).toMatchObject({ account: { role: "MANUFACTURER", approvalStatus: "PENDING", overdue: true }, activity: { quotations: 0, activeOrders: 0 }, documents: [] });
+    expect(review.factoryProfileId).toEqual(expect.any(String));
+    expect(await adminDashboard(admin)).toMatchObject({ pendingBrands: 1, pendingFactoryAccounts: 1, overdueApprovals: 1 });
+
+    const cookie = await sessionCookie(admin.id);
+    const list = await request(app).get("/api/admin/accounts?role=MANUFACTURER").set("Cookie", cookie);
+    expect(list.body).toMatchObject({ status: "PENDING", role: "MANUFACTURER", total: 1, counts: { PENDING: 1 } });
+    const ask = await sameOrigin(request(app).post(`/api/admin/accounts/${brand.id}/request-info`)).set("Cookie", cookie).send({ message: "Add a website." });
+    expect(ask.status).toBe(200);
+    const decide = await sameOrigin(request(app).post(`/api/admin/accounts/${factory.id}/approval`)).set("Cookie", cookie).send({ decision: "APPROVED" });
+    expect(decide.body.message).toMatch(/^Account approved/);
+    const brandCookie = await sessionCookie(brand.id);
+    expect((await request(app).get("/api/admin/accounts").set("Cookie", brandCookie)).status).toBe(403);
   });
 });

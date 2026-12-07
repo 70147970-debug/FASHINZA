@@ -70,7 +70,7 @@ export function pngFile(name = "photo.png") {
 /**
  * @param {Actor} admin
  * @param {{ categories?: string[], moq?: number, capacity?: number, leadTime?: number, country?: string,
- *           certification?: string, verify?: boolean, machinery?: { type: string, quantity: number }[] }} [o]
+ *           certification?: string, verify?: boolean, approved?: boolean, machinery?: { type: string, quantity: number }[] }} [o]
  * @returns {Promise<Actor>}
  */
 export async function makeFactory(admin, o = {}) {
@@ -78,6 +78,8 @@ export async function makeFactory(admin, o = {}) {
   const { reviewDocument, decideVerification } = await services.admin();
   const m = await makeUser("MANUFACTURER");
   const actor = { ...m, profileCompleted: true };
+  // New factories start PENDING account approval; approve it (as an administrator would) unless asked not to.
+  if (o.approved !== false) await User.updateOne({ _id: m.id }, { $set: { approvalStatus: "APPROVED", approvalReviewedAt: new Date() } });
   await saveManufacturerProfile(m, {
     businessName: `Factory ${seq}`,
     description: "Vertically integrated knit and woven garment factory with in-house printing.",

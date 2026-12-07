@@ -154,7 +154,16 @@ export default function AdminUsersPage() {
                         )}
                         {!u.profileCompleted && u.role !== "ADMIN" && <p className="mt-0.5 text-xs text-warning-strong">Profile incomplete</p>}
                       </td>
-                      <td className="text-[13px]">{ROLE[u.role]}</td>
+                      <td className="text-[13px]">
+                        {ROLE[u.role]}
+                        {u.role !== "ADMIN" && u.approvalStatus !== "APPROVED" && (
+                          <p className="mt-0.5">
+                            <Link to={`/admin/accounts/${u.id}`} className="text-xs font-medium text-accent-strong underline-offset-4 hover:underline">
+                              {u.approvalStatus === "PENDING" ? "Awaiting approval" : "Not approved"}
+                            </Link>
+                          </p>
+                        )}
+                      </td>
                       <td className="tabular whitespace-nowrap text-[13px] text-ink-muted">{formatDate(u.createdAt)}</td>
                       <td className="tabular whitespace-nowrap text-[13px] text-ink-muted">{formatDate(u.lastLoginAt)}</td>
                       <td>

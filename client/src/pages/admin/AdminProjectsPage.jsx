@@ -131,7 +131,7 @@ export default function AdminProjectsPage() {
                     </td>
                     <td className="max-w-48 text-[13px]">
                       {p.brand ? (
-                        <Link to={`/admin/brands/${p.brand.id}`} className="block truncate rounded-sm text-ink underline-offset-4 hover:underline">
+                        <Link to={`/admin/accounts/${p.brand.id}`} className="block truncate rounded-sm text-ink underline-offset-4 hover:underline">
                           {brandName(p)}
                         </Link>
                       ) : (

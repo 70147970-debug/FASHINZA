@@ -37,14 +37,14 @@ const columns = [
   },
 ];
 
-/** Ivory colophon: wordmark and contact, four link columns over hairlines, an oversized Playfair masthead and the honest fine print. */
+/** Footer on brand blue: logo, short description and contact, four link columns, and the honest fine print. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-canvas text-ink-muted">
+    <footer className="on-brand border-t border-line">
       <div className="container-page grid grid-cols-2 gap-x-6 gap-y-10 pb-12 pt-14 sm:grid-cols-4 lg:grid-cols-12 lg:gap-8 lg:pt-20">
         <div className="col-span-2 space-y-4 sm:col-span-4 lg:col-span-4 lg:pr-8">
           <Logo />
-          <p className="max-w-xs font-display text-lg leading-7 text-ink">Garment manufacturing for fashion brands, from first sample to final delivery.</p>
+          <p className="max-w-xs text-base font-semibold leading-7 text-ink">Garment manufacturing for fashion brands, from first sample to final delivery.</p>
           <p className="max-w-xs text-sm leading-6">
             Factory sourcing, quotations, sample development, production tracking and quality inspection in one place.
           </p>
@@ -54,7 +54,7 @@ export function SiteFooter() {
               <dd className="min-w-0">
                 <a
                   href={`mailto:${SITE.contactEmail}`}
-                  className="inline-flex min-h-10 items-center break-all text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:decoration-accent"
+                  className="inline-flex min-h-10 items-center break-all text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:decoration-ink"
                 >
                   {SITE.contactEmail}
                 </a>
@@ -68,11 +68,11 @@ export function SiteFooter() {
         </div>
         {columns.map((col) => (
           <div key={col.title} className="lg:col-span-2">
-            <h2 className="label-caps mb-3 border-b border-line pb-3 font-sans text-ink-muted">{col.title}</h2>
+            <h2 className="mb-3 text-sm font-semibold text-ink">{col.title}</h2>
             <ul className="text-sm">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link to={l.href} className="inline-flex min-h-10 items-center text-ink transition-colors duration-150 hover:text-accent-strong lg:min-h-9">
+                  <Link to={l.href} className="inline-flex min-h-10 items-center underline-offset-4 hover:underline lg:min-h-9">
                     {l.label}
                   </Link>
                 </li>
@@ -80,11 +80,6 @@ export function SiteFooter() {
             </ul>
           </div>
         ))}
-      </div>
-      <div className="container-page overflow-hidden" aria-hidden>
-        <p className="select-none border-t border-line pt-4 font-display text-[3.75rem] font-normal leading-[0.85] tracking-[-0.045em] text-ink sm:text-[7rem] lg:text-[11.5rem]">
-          Fashinza<span className="text-accent">.</span>
-        </p>
       </div>
       <div className="container-page">
         <div className="flex flex-col gap-2 border-t border-line py-6 text-xs leading-5 sm:flex-row sm:justify-between sm:gap-8">

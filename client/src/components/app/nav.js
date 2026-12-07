@@ -72,8 +72,8 @@ export const NAV = {
     {
       label: "Operations",
       items: [
-        { href: "/admin/brands", label: "Brand approvals", icon: UserCheck },
-        { href: "/admin/factories", label: "Factory verification", icon: BadgeCheck },
+        { href: "/admin/accounts", label: "Account approvals", icon: UserCheck },
+        { href: "/admin/factories", label: "Factory documents", icon: BadgeCheck },
         { href: "/admin/projects", label: "Projects", icon: ClipboardList },
         { href: "/admin/orders", label: "Orders", icon: PackageSearch },
         { href: "/admin/qc", label: "Quality issues", icon: ScanSearch },

@@ -26,7 +26,17 @@ import {
   setEnquiryStatus,
   setUserStatus,
 } from "../services/admin.js";
-import { countBrandsByApproval, decideBrandApproval, getBrand, listBrands } from "../services/brand-approval.js";
+import {
+  countAccountsByApproval,
+  countBrandsByApproval,
+  decideAccountApproval,
+  decideBrandApproval,
+  getAccount,
+  getBrand,
+  listAccounts,
+  listBrands,
+  requestAccountInfo,
+} from "../services/account-approval.js";
 import { adminDashboard } from "../services/dashboard.js";
 import { updateDispute } from "../services/disputes.js";
 import { listOrders, refreshDelays } from "../services/orders.js";
@@ -89,7 +99,54 @@ router.post("/factories/:id/revoke", admin, async (req, res) => {
   ok(res, { message: "Verification revoked." });
 });
 
-// ───────────── brands (approval) ─────────────
+// ───────────── accounts (approval of brands and factories) ─────────────
+
+const ReviewedRole = ["BRAND", "MANUFACTURER"];
+
+router.get("/accounts", admin, async (req, res) => {
+  const raw = queryString(req, "status");
+  const q = queryString(req, "q") || undefined;
+  const role = oneOf(ReviewedRole, queryString(req, "role"));
+  // Absent → the pending queue; an ApprovalStatus → that; anything else (e.g. ALL) → every account.
+  const status = oneOf(ApprovalStatus, raw) ?? (raw === undefined ? "PENDING" : undefined);
+  const [data, counts] = await Promise.all([
+    listAccounts(req.actor, { role, status, q, page: pageParam(req) }),
+    countAccountsByApproval(req.actor, { role, q }),
+  ]);
+  res.json({ ...data, counts, status: status ?? null, role: role ?? null });
+});
+
+router.get("/accounts/:id", admin, async (req, res) => {
+  res.json(await getAccount(req.actor, req.params.id));
+});
+
+const accountDecision = z.object({
+  decision: z.enum(["APPROVED", "REJECTED"], { errorMap: () => ({ message: "Choose approve or reject." }) }),
+  note: z.string().trim().max(1000, "Keep the note under 1,000 characters.").optional(),
+});
+
+router.post("/accounts/:id/approval", admin, async (req, res) => {
+  const form = readForm(req);
+  const data = validated(accountDecision, { decision: form.decision, note: typeof form.note === "string" ? form.note : undefined });
+  await decideAccountApproval(req.actor, req.params.id, data.decision, data.note);
+  ok(res, {
+    message:
+      data.decision === "APPROVED" ? "Account approved. They have been notified by email and in the app." : "Account rejected. They have been told why.",
+  });
+});
+
+const infoRequest = z.object({
+  message: z.string().trim().min(1, "Write what you need from them.").max(1000, "Keep the message under 1,000 characters."),
+});
+
+router.post("/accounts/:id/request-info", admin, async (req, res) => {
+  const form = readForm(req);
+  const data = validated(infoRequest, { message: typeof form.message === "string" ? form.message : "" });
+  await requestAccountInfo(req.actor, req.params.id, data.message);
+  ok(res, { message: "Request sent. They have been asked by email and in the app." });
+});
+
+// ───────────── brands (approval; the earlier brand-only endpoints) ─────────────
 
 router.get("/brands", admin, async (req, res) => {
   const raw = queryString(req, "status");

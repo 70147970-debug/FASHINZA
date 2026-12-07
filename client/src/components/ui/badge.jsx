@@ -3,12 +3,12 @@ import { cva } from "class-variance-authority";
 import { cn } from "@fashinza/shared/utils.js";
 
 /**
- * Small, quiet label: a 3px-radius soft tint with optional leading dot (never a loud pill).
+ * Small, quiet label: a soft-tinted pill with optional leading dot.
  * Tones: neutral, info, accent, success, warning, danger, plus `ink` (solid) and `outline`.
  * Status badges (see StatusBadge) show the dot.
  */
 const badgeVariants = cva(
-  "inline-flex h-[1.375rem] max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-sm px-2 text-xs font-medium leading-none",
+  "inline-flex h-[1.375rem] max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold leading-none",
   {
     variants: {
       tone: {

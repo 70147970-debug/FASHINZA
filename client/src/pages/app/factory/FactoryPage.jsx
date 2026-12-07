@@ -9,22 +9,25 @@ import { DOCUMENT_STATUS, DOCUMENT_TYPE, VERIFICATION_STATUS } from "@fashinza/s
 import { formatBytes, formatDate, formatNumber } from "@fashinza/shared/format.js";
 import { cn } from "@fashinza/shared/utils.js";
 import { PageMeta } from "@/components/meta";
+import { AccountApprovalNotice, accountIsApproved } from "@/components/app/account-approval";
 
 /** GET /api/profile/factory (capabilities, documents newest first, machinery in its saved order). */
-export async function loader({ request }) {
+export async function loader({ request, user }) {
   const { profile } = await loadJson("/api/profile/factory", { request });
   // findUniqueOrThrow: an onboarded manufacturer always has a profile.
   if (!profile) throw new Error("No ManufacturerProfile found");
-  return { p: profile };
+  return { p: profile, actor: user };
 }
 
 export default function FactoryPage() {
-  const { p } = useLoaderData();
+  const { p, actor } = useLoaderData();
   const [searchParams] = useSearchParams();
   const welcome = searchParams.get("welcome");
   const caps = (kind) => p.capabilities.filter((c) => c.kind === kind).map((c) => c.name);
   const hasRegistration = p.documents.some((d) => d.type === "BUSINESS_REGISTRATION" && d.status !== "REJECTED");
-  const canRequest = ["UNSUBMITTED", "REJECTED"].includes(p.verificationStatus);
+  // While the account itself is under review the administrator checks the factory anyway (approving it verifies
+  // the factory), so the separate verification request is only offered to approved accounts.
+  const canRequest = accountIsApproved(actor) && ["UNSUBMITTED", "REJECTED"].includes(p.verificationStatus);
   const location = [p.city, p.country].filter(Boolean).join(", ");
 
   return (
@@ -42,6 +45,7 @@ export default function FactoryPage() {
           </>
         }
       />
+      <AccountApprovalNotice user={actor} profileLink={false} />
       {welcome && (
         <Alert tone="success" className="mb-6">
           Profile saved. Step 2 of 2: upload your business registration (and any certificates), then request verification.

@@ -55,7 +55,7 @@ test("a new brand registers and completes onboarding", async ({ page }) => {
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/onboarding/);
   // Every new brand is checked by Fashinza before it can create projects; the brand is told so straight away.
-  const review = page.getByRole("region", { name: "Your brand is under review" });
+  const review = page.getByRole("region", { name: "Your brand account is under review" });
   await expect(review).toBeVisible();
   await expect(review.getByText(/Fashinza checks every new brand within 24–48 hours/)).toBeVisible();
   await expect(page.getByLabel("Company name")).toHaveValue(brand.org);
@@ -64,7 +64,7 @@ test("a new brand registers and completes onboarding", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard\?welcome=1/);
   await expect(page.getByText("Start your first production run")).toBeVisible();
   // Until an administrator approves the brand, project creation is disabled and the notice says why.
-  await expect(page.getByRole("region", { name: "Your brand is under review" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Your brand account is under review" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Create production project", exact: true }).first()).toBeDisabled();
   // Exact name: the welcome notification ("…you can create production projects once…") is a link too.
   await expect(page.getByRole("link", { name: "Create production project", exact: true })).toHaveCount(0);
@@ -73,10 +73,12 @@ test("a new brand registers and completes onboarding", async ({ page }) => {
 test("an administrator approves the new brand", async ({ page }) => {
   await logout(page);
   await login(page, ACCOUNTS.admin.email, ACCOUNTS.admin.password);
-  // The overview lists the brand approval queue; the queue opens on pending brands, newest first.
-  await expect(page.getByRole("link", { name: /Brands awaiting approval/ }).first()).toBeVisible();
+  // The overview lists the account approval queue; the queue opens on pending brands and factories.
+  await expect(page.getByRole("link", { name: /Accounts awaiting approval/ }).first()).toBeVisible();
+  // The earlier brand queue address still works: it opens the account queue filtered to brands.
   await page.goto("/admin/brands");
-  await expect(page.getByRole("heading", { name: "Brand approvals", level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/accounts\?role=BRAND$/);
+  await expect(page.getByRole("heading", { name: "Account approvals", level: 1 })).toBeVisible();
   await page.getByRole("link", { name: brand.org }).click();
   await expect(page.getByRole("heading", { name: brand.org, level: 1 })).toBeVisible();
   await expect(page.getByText(brand.email).first()).toBeVisible();
@@ -93,7 +95,7 @@ test("an administrator approves the new brand", async ({ page }) => {
   await page.getByRole("button", { name: "Approve brand" }).click();
   await confirmDialog(page, "Approve brand", { "Note to the brand": "Company details checked." });
   await expect(page.getByText("Verified brand").first()).toBeVisible();
-  await expect(page.getByText(/Brand approved/).first()).toBeVisible();
+  await expect(page.getByText(/Account approved/).first()).toBeVisible();
 
   // The brand is told in the app, and can now create projects.
   await asBrand(page);
@@ -101,7 +103,7 @@ test("an administrator approves the new brand", async ({ page }) => {
   // Case-sensitive, so the welcome notification ("…once your brand is approved.") does not match too.
   await expect(page.getByText(/Your brand is approved/)).toBeVisible();
   await page.goto("/dashboard");
-  await expect(page.getByRole("region", { name: "Your brand is under review" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Your brand account is under review" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Create production project", exact: true }).first()).toBeVisible();
 });
 

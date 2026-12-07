@@ -3,7 +3,7 @@ import { ClipboardList } from "lucide-react";
 import { loadJson } from "@/lib/api";
 import { DataTable, EmptyState, MobileCard, MobileCardList, PageHeader, Pagination, StatusBadge } from "@/components/app/primitives";
 import { FilterBar } from "@/components/app/filter-bar";
-import { BrandApprovalNotice, CreateProjectButton } from "@/components/app/brand-approval";
+import { BrandApprovalNotice, CreateProjectButton } from "@/components/app/account-approval";
 import { StatusTabs } from "@/components/orders/order-parts";
 import { ProjectProgress } from "@/components/projects/project-progress";
 import { Button } from "@/components/ui/button";

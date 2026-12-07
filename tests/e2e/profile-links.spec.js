@@ -62,7 +62,7 @@ test("a brand adds an Instagram link to its profile, after a domain-mismatch err
 test("the administrator sees the saved link listed on the brand review page", async ({ page }) => {
   await logout(page);
   await login(page, ACCOUNTS.admin.email, ACCOUNTS.admin.password);
-  await page.goto(`/admin/brands?status=ALL&q=${encodeURIComponent(brand.email)}`);
+  await page.goto(`/admin/accounts?status=ALL&q=${encodeURIComponent(brand.email)}`);
   await page.getByRole("link", { name: brand.org }).filter({ visible: true }).first().click();
   await expect(page.getByRole("heading", { name: brand.org, level: 1 })).toBeVisible();
 
