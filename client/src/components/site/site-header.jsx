@@ -29,7 +29,12 @@ export function SiteHeader({ home }) {
   return (
     <header
       data-scrolled={scrolled || undefined}
-      className={cn("on-brand sticky top-0 z-40 transition-shadow duration-300", scrolled && "shadow-[0_8px_24px_-16px_var(--color-shadow)]")}
+      className={cn(
+        "on-brand sticky top-0 z-40 transition-[box-shadow,background-color] duration-300",
+        scrolled && "shadow-[0_8px_24px_-16px_var(--color-shadow)] backdrop-blur-xl backdrop-saturate-150",
+      )}
+      // Frosted (liquid glass) once the page scrolls: the blue turns translucent over the content below.
+      style={scrolled ? { backgroundColor: "color-mix(in srgb, var(--color-brand) 82%, transparent)" } : undefined}
     >
       <div className="container-page flex h-16 items-center justify-between gap-3 lg:gap-4">
         <Logo />

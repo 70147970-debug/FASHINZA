@@ -1,5 +1,5 @@
 {
-  "duration": 202,
+  "duration": 247,
   "chapters": [
     {
       "title": "Welcome",
@@ -7,43 +7,43 @@
     },
     {
       "title": "A brand signs up",
-      "start": 11
+      "start": 14
     },
     {
       "title": "Fashinza approves the brand",
-      "start": 30
+      "start": 37
     },
     {
       "title": "Brief the garment",
-      "start": 48
+      "start": 58
     },
     {
       "title": "The factory sends a quotation",
-      "start": 86
+      "start": 106
     },
     {
       "title": "The brand accepts a quotation",
-      "start": 105
+      "start": 129
     },
     {
       "title": "Fabric sourcing and sampling",
-      "start": 117
+      "start": 143
     },
     {
       "title": "The brand approves the sample",
-      "start": 131
+      "start": 161
     },
     {
       "title": "Production and quality inspection",
-      "start": 140
+      "start": 172
     },
     {
       "title": "Inspection approval and payment",
-      "start": 165
+      "start": 200
     },
     {
       "title": "Shipping and delivery",
-      "start": 180
+      "start": 219
     }
   ]
 }
