@@ -177,7 +177,8 @@ describe("payments", () => {
 
     const page = await get(`/api/sandbox-checkout/${ref}`, ctx.brandCookie);
     expect(page.body.txn).toMatchObject({ providerRef: ref, status: "PENDING", amount: "996.15", paymentMilestone: { id: pm.id, order: { id: ctx.orderId, project: { name: "Organic tee" } } } });
-    expect((await get(`/api/sandbox-checkout/${ref}`, ctx.factoryCookie)).status).toBe(403);
+    // Factories may open their own (featured listing) checkouts, so another account's checkout is simply not found.
+    expect((await get(`/api/sandbox-checkout/${ref}`, ctx.factoryCookie)).status).toBe(404);
 
     const paid = await post(`/api/sandbox-checkout/${ref}`, ctx.brandCookie).send({ outcome: "success" });
     expect(paid.body).toEqual({ ok: true, redirectTo: `/orders/${ctx.orderId}?payment=returned&tab=payments` });
@@ -195,7 +196,7 @@ describe("payments", () => {
 
     // Admin refund settles through the sandbox refund webhook.
     const refund = await post(`/api/admin/payments/milestones/${pm.id}/refund`, ctx.adminCookie).send({ reason: "Order cancelled by agreement" });
-    expect(refund.body).toEqual({ ok: true, message: "Refund issued through the payment provider (test mode)." });
+    expect(refund.body).toEqual({ ok: true, message: "Refund of USD 996.15 issued through the payment provider (test mode)." });
     expect((await PaymentMilestone.findById(pm.id).orFail()).status).toBe("REFUNDED");
     const overview = await get("/api/admin/payments", ctx.adminCookie);
     expect(overview.body.events).toHaveLength(2);

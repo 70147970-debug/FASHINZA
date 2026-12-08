@@ -11,6 +11,7 @@ const COLLECTIONS = [
   "manufacturer_document", "project", "project_attachment", "project_revision", "match_result", "quotation", "quotation_revision", "order",
   "production_milestone", "milestone_evidence", "sample", "sample_photo", "qc_report", "qc_defect", "qc_report_photo", "rework_task",
   "payment_milestone", "payment_transaction", "webhook_event", "message", "activity_log", "notification", "contact_inquiry", "issue_report", "audit_log",
+  "commission", "commission_rule", "commission_settlement", "featured_listing", "ledger_entry", "platform_setting",
 ];
 
 const uniqueIndexes = (Model) => Model.schema.indexes().filter(([, o]) => o?.unique).map(([fields, o]) => ({ fields, partial: o.partialFilterExpression }));

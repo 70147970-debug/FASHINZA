@@ -6,7 +6,7 @@ import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import request from "supertest";
 import { createApp } from "../../src/app.js";
-import { buildSandboxEvent, getPaymentProvider, sandboxProvider, sandboxWebhookBase, setSandboxWebhookBase, signPayload, WebhookSignatureError } from "../../src/payments/provider.js";
+import { buildSandboxEvent, getPaymentProvider, paymentConfigProblems, sandboxProvider, sandboxWebhookBase, setSandboxWebhookBase, signPayload, WebhookSignatureError } from "../../src/payments/provider.js";
 import { processPaymentWebhook } from "../../src/services/payments.js";
 import { by, nullAwareSort, sortWith } from "../../src/lib/relations.js";
 import { oneOf } from "../../src/lib/query.js";
@@ -49,6 +49,19 @@ describe("sandbox payment provider", () => {
     expect((await sandboxProvider.createRefund({ amount: "1.00", currency: "USD", paymentRef: "x" })).providerRef).toMatch(/^sbx_ref_/);
     expect(getPaymentProvider("sandbox")).toBe(sandboxProvider);
     expect(() => getPaymentProvider("stripe")).toThrow('Payment provider "stripe" is not implemented. Use "sandbox".');
+  });
+
+  it("reports payment configuration problems at startup without printing secrets", async () => {
+    const secret = "s".repeat(40);
+    expect(paymentConfigProblems({ PAYMENT_PROVIDER: "sandbox", PAYMENT_SANDBOX_SECRET: secret })).toEqual([]);
+    expect(paymentConfigProblems({ PAYMENT_PROVIDER: "sandbox", PAYMENT_SANDBOX_SECRET: "short" })[0]).toMatchObject({ level: "error" });
+    expect(paymentConfigProblems({ PAYMENT_SANDBOX_SECRET: secret, NODE_ENV: "production" })).toEqual([{ level: "warn", message: expect.stringMatching(/simulated/) }]);
+    const safepay = paymentConfigProblems({ PAYMENT_PROVIDER: "safepay", PAYMENT_GATEWAY_SECRET_KEY: "live_secret_value" });
+    expect(safepay.map((p) => p.message).join(" ")).toMatch(/not implemented/);
+    expect(JSON.stringify(safepay)).not.toContain("live_secret_value");
+    expect(paymentConfigProblems({ PAYMENT_PROVIDER: "paypal" })[0].message).toMatch(/not supported/);
+    // The placeholder adapter refuses instead of inventing an API.
+    await expect(getPaymentProvider("payfast").createRefund({ amount: "1.00", currency: "PKR", paymentRef: "x" })).rejects.toThrow(/official documentation/);
   });
 
   it("delivers webhooks to this server, overridable for tests", () => {

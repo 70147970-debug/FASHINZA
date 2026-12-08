@@ -7,6 +7,7 @@ import { ProjectStatus, VerificationStatus } from "@fashinza/shared/enums.js";
 import { withTransaction } from "../db.js";
 import { revokeAllSessions } from "../auth/session.js";
 import { assertRole } from "../lib/access.js";
+import { STALE_CHECKOUT_MINUTES, staleCheckouts } from "./payments.js";
 import { conflict, invalid, notFound } from "../lib/errors.js";
 import { audit, notify } from "../lib/events.js";
 import { idOf, toObjectId } from "../lib/ids.js";
@@ -315,7 +316,7 @@ export async function paymentOverview(actor, f = {}) {
       .limit(size)
       .lean(),
     WebhookEvent.countDocuments(eventWhere),
-    PaymentMilestone.find({ status: { $in: ["PAID", "PROCESSING", "FAILED"] } })
+    PaymentMilestone.find({ status: { $in: ["PAID", "PARTIALLY_REFUNDED", "PROCESSING", "FAILED"] } })
       .sort({ updatedAt: -1, _id: -1 })
       .limit(50)
       .lean(),
@@ -328,8 +329,15 @@ export async function paymentOverview(actor, f = {}) {
     oneByRef(BrandProfile, "userId", orderList.map((o) => o.brandId), { userId: 1, companyName: 1 }),
     groupByRef(PaymentTransaction, "paymentMilestoneId", refundable.map((p) => p._id), { sort: { createdAt: -1, _id: -1 } }),
   ]);
+  const [stale, review] = await Promise.all([
+    staleCheckouts(),
+    PaymentTransaction.find({ needsReview: true }).sort({ updatedAt: -1, _id: -1 }).limit(50).lean(),
+  ]);
   return {
     events: serialize(WebhookEvent, events),
+    staleCheckouts: stale,
+    needsReview: serialize(PaymentTransaction, review),
+    staleMinutes: STALE_CHECKOUT_MINUTES,
     refundable: refundable.map((pm) => {
       const o = orders.get(idOf(pm.orderId));
       const p = o && projects.get(idOf(o.projectId));

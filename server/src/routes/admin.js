@@ -5,6 +5,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { ApprovalStatus, InquiryStatus, OrderStatus, ProjectStatus, Role, UserStatus, VerificationStatus } from "@fashinza/shared/enums.js";
+import { refundSchema } from "@fashinza/shared/validation/finance.js";
 import { disputeUpdateSchema, reasonSchema } from "@fashinza/shared/validation/operations.js";
 import { ok, parseForm, readForm } from "../lib/form.js";
 import { oneOf, pageParam, queryString } from "../lib/query.js";
@@ -239,12 +240,13 @@ router.get("/payments", admin, async (req, res) => {
 });
 
 router.post("/payments/milestones/:id/refund", admin, async (req, res) => {
-  const reason = reasonOf(req);
-  const refund = await requestRefund(req.actor, req.params.id, reason);
+  const form = readForm(req);
+  const { reason, amount } = validated(refundSchema, { reason: form.reason ?? null, amount: typeof form.amount === "string" ? form.amount : undefined });
+  const refund = await requestRefund(req.actor, req.params.id, reason, amount);
   // The sandbox provider settles refunds immediately by sending its webhook; a real provider
   // would send it asynchronously once the refund clears.
   if (getPaymentProvider().isSandbox) await deliverSandboxEvent("refund.succeeded", { providerRef: refund.providerRef, amount: refund.amount, currency: refund.currency });
-  ok(res, { message: "Refund issued through the payment provider (test mode)." });
+  ok(res, { message: `Refund of ${refund.currency} ${refund.amount} issued through the payment provider (test mode).` });
 });
 
 // ───────────── audit, enquiries ─────────────

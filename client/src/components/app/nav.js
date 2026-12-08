@@ -1,6 +1,10 @@
 import {
   Bell,
   BadgeCheck,
+  BookOpen,
+  Landmark,
+  Percent,
+  Sparkles,
   ClipboardList,
   CreditCard,
   Factory,
@@ -55,6 +59,7 @@ export const NAV = {
       items: [
         { href: "/orders", label: "Orders", icon: PackageSearch },
         { href: "/payments", label: "Payments", icon: CreditCard },
+        { href: "/commission", label: "Commission", icon: Percent },
         { href: "/disputes", label: "Disputes", icon: ShieldAlert },
       ],
     },
@@ -78,7 +83,17 @@ export const NAV = {
         { href: "/admin/orders", label: "Orders", icon: PackageSearch },
         { href: "/admin/qc", label: "Quality issues", icon: ScanSearch },
         { href: "/admin/disputes", label: "Disputes", icon: ShieldAlert },
-        { href: "/admin/payments", label: "Payment events", icon: CreditCard },
+      ],
+    },
+    {
+      label: "Finance",
+      items: [
+        { href: "/admin/finance", label: "Finance overview", icon: Landmark },
+        { href: "/admin/commissions", label: "Commissions", icon: Percent },
+        { href: "/admin/payments", label: "Payments and refunds", icon: CreditCard },
+        { href: "/admin/ledger", label: "Ledger", icon: BookOpen },
+        { href: "/admin/commission-rules", label: "Commission tiers", icon: Percent },
+        { href: "/admin/featured", label: "Featured listings", icon: Sparkles },
       ],
     },
     {

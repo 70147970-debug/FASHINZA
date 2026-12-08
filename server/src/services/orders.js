@@ -18,6 +18,7 @@ import { idOf, sameId, toObjectId } from "../lib/ids.js";
 import { by, groupByRef, mapById, oneByRef, pickName, sortWith } from "../lib/relations.js";
 import { containsInsensitive, dec, money, serialize } from "../lib/serialize.js";
 import { deleteStoredFile, saveUpload } from "../lib/storage.js";
+import { createCommissionForOrder } from "./commission.js";
 import {
   ActivityLog,
   BrandProfile,
@@ -146,6 +147,7 @@ export async function createOrderFromQuotation(session, quotationId, actorId) {
     type: "ORDER_CREATED",
     message: `Order ${order.reference} created from quotation version ${q.version}.`,
   });
+  await createCommissionForOrder(session, order, { totalAmount: q.totalAmount, taxAmount: q.taxAmount, logisticsCost: q.logisticsCost });
   return order;
 }
 

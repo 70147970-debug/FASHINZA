@@ -10,10 +10,11 @@ export const PAGE_PATHS = [
   "/onboarding", "/dashboard",
   "/projects", "/projects/new", "/projects/:id", "/projects/:id/edit",
   "/opportunities", "/opportunities/:id", "/quotations",
-  "/orders", "/orders/:id", "/payments", "/disputes", "/disputes/:id",
+  "/orders", "/orders/:id", "/payments", "/commission", "/disputes", "/disputes/:id",
   "/notifications", "/profile", "/factory", "/settings", "/search",
   "/admin", "/admin/factories", "/admin/factories/:id", "/admin/users", "/admin/orders", "/admin/qc", "/admin/disputes",
   "/admin/payments", "/admin/audit", "/admin/enquiries",
+  "/admin/finance", "/admin/ledger", "/admin/commissions", "/admin/commission-rules", "/admin/featured",
   "/admin/accounts", "/admin/accounts/:id", "/admin/brands", "/admin/brands/:id", "/admin/projects",
   "/sandbox-checkout/:ref", "/notifications/:id",
 ];

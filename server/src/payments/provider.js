@@ -9,9 +9,10 @@
  */
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { config } from "../config.js";
+import { gatewayPlaceholder } from "./gateway-placeholder.js";
 
 /**
- * @typedef {{ id: string, type: "payment.succeeded" | "payment.failed" | "refund.succeeded", created: number,
+ * @typedef {{ id: string, type: "payment.succeeded" | "payment.failed" | "refund.succeeded" | "refund.failed", created: number,
  *   data: { providerRef: string, amount: string, currency: string, reason?: string } }} ProviderEvent
  */
 
@@ -23,6 +24,8 @@ import { config } from "../config.js";
  * @property {(providerRef: string) => string} checkoutUrl
  * @property {(input: { amount: string, currency: string, paymentRef: string }) => Promise<{ providerRef: string }>} createRefund
  * @property {(rawBody: string, signatureHeader: string | null) => ProviderEvent} verifyWebhook
+ * @property {(providerRef: string) => Promise<{ status: "succeeded" | "failed" | "pending" | "unknown", amount?: string, currency?: string }>} retrievePayment
+ *   Server-side status lookup used by reconciliation. Never trust a browser redirect; only this or a verified webhook.
  */
 
 const TOLERANCE_SECONDS = 300;
@@ -55,6 +58,11 @@ export const sandboxProvider = {
   async createRefund() {
     return { providerRef: `sbx_ref_${randomBytes(12).toString("hex")}` };
   },
+  async retrievePayment() {
+    // The sandbox keeps no server-side state of its own: the checkout page delivers the webhook directly, so a
+    // charge that never received one is genuinely unknown and is left for an administrator to expire.
+    return { status: "unknown" };
+  },
   verifyWebhook(rawBody, header) {
     if (!header) throw new WebhookSignatureError("Missing signature header.");
     const parts = Object.fromEntries(header.split(",").map((p) => p.split("=", 2)));
@@ -71,10 +79,39 @@ export const sandboxProvider = {
   },
 };
 
+/** Providers evaluated for Pakistan (docs/payments.md §5). Their adapters stay disabled until verified. */
+export const EVALUATED_PROVIDERS = Object.freeze(["safepay", "payfast"]);
+
 /** @param {string} [name] @returns {PaymentProvider} */
 export function getPaymentProvider(name = process.env.PAYMENT_PROVIDER ?? "sandbox") {
   if (name === "sandbox") return sandboxProvider;
+  if (EVALUATED_PROVIDERS.includes(name)) return gatewayPlaceholder(name);
   throw new Error(`Payment provider "${name}" is not implemented. Use "sandbox".`);
+}
+
+/**
+ * Startup check of the payment configuration (docs/payments.md §10). Returns problems to log; never prints a secret.
+ * An unknown provider, a sandbox without its secret, or a real gateway whose adapter is still a placeholder are all
+ * reported loudly instead of silently falling back to fake payments.
+ * @returns {{ level: "error" | "warn", message: string }[]}
+ */
+export function paymentConfigProblems(env = process.env) {
+  const name = env.PAYMENT_PROVIDER ?? "sandbox";
+  const out = [];
+  if (name === "sandbox") {
+    if (!env.PAYMENT_SANDBOX_SECRET || env.PAYMENT_SANDBOX_SECRET.length < 32) {
+      out.push({ level: "error", message: "PAYMENT_SANDBOX_SECRET is missing or shorter than 32 characters: checkout and webhooks will fail." });
+    }
+    if (env.NODE_ENV === "production") out.push({ level: "warn", message: "PAYMENT_PROVIDER=sandbox in production: payments are simulated and no money moves." });
+  } else if (EVALUATED_PROVIDERS.includes(name)) {
+    out.push({ level: "error", message: `PAYMENT_PROVIDER=${name}, but the ${name} adapter is not implemented yet: every checkout will be refused. See docs/payments.md §5.` });
+    for (const key of ["PAYMENT_GATEWAY_PUBLIC_KEY", "PAYMENT_GATEWAY_SECRET_KEY", "PAYMENT_WEBHOOK_SECRET"]) {
+      if (!env[key]) out.push({ level: "error", message: `${key} is not set.` });
+    }
+  } else {
+    out.push({ level: "error", message: `PAYMENT_PROVIDER="${name}" is not supported. Use "sandbox".` });
+  }
+  return out;
 }
 
 /**

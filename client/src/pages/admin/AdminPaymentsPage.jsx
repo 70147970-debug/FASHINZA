@@ -1,7 +1,7 @@
 import { Link, useLoaderData } from "react-router";
-import { CreditCard, Webhook } from "lucide-react";
+import { AlertTriangle, Clock, CreditCard, Webhook } from "lucide-react";
 import { EmptyState, PageHeader, Pagination, Panel, SandboxBadge, StatusBadge } from "@/components/app/primitives";
-import { RefundButton } from "@/components/admin/admin-forms";
+import { ExpireCheckoutButton, PartialRefundButton, ResolveReviewButton } from "@/components/admin/finance-forms";
 import { Badge } from "@/components/ui/badge";
 import { PageMeta } from "@/components/meta";
 import { loadData, searchOf } from "@/lib/data";
@@ -62,9 +62,17 @@ export default function AdminPaymentsPage() {
                       <StatusBadge map={PAYMENT_STATUS} value={p.status} />
                     </div>
                   </div>
-                  {p.status === "PAID" && !p.transactions.some((t) => t.type === "REFUND" && t.status === "PENDING") && (
+                  {Number(p.refundedAmount) > 0 && (
+                    <p className="mt-1 text-xs text-ink-muted">Refunded so far: {formatMoney(p.refundedAmount, p.currency)}</p>
+                  )}
+                  {(p.status === "PAID" || p.status === "PARTIALLY_REFUNDED") && !p.transactions.some((t) => t.type === "REFUND" && t.status === "PENDING") && (
                     <div className="mt-2.5">
-                      <RefundButton paymentMilestoneId={p.id} amount={formatMoney(p.amount, p.currency)} />
+                      <PartialRefundButton
+                        paymentMilestoneId={p.id}
+                        currency={p.currency}
+                        refundable={(Number(p.amount) - Number(p.refundedAmount ?? 0)).toFixed(2)}
+                        label={formatMoney(Number(p.amount) - Number(p.refundedAmount ?? 0), p.currency)}
+                      />
                     </div>
                   )}
                 </li>
@@ -74,6 +82,57 @@ export default function AdminPaymentsPage() {
         </Panel>
 
         <div className="min-w-0 space-y-4">
+          <Panel
+            id="review"
+            title={`Payments to review (${d.needsReview.length})`}
+            description="Duplicate charges confirmed after a milestone was already paid, and refunds the provider could not complete."
+            bodyClassName="p-0 sm:p-0"
+          >
+            {d.needsReview.length === 0 ? (
+              <EmptyState variant="plain" icon={AlertTriangle} title="Nothing to review" description="Flagged transactions appear here." />
+            ) : (
+              <ul className="divide-y divide-line-subtle">
+                {d.needsReview.map((t) => (
+                  <li key={t.id} className="px-4 py-3 sm:px-5">
+                    <p className="text-sm font-medium text-ink">
+                      {t.type === "REFUND" ? "Refund" : "Charge"} of {formatMoney(t.amount, t.currency)} · {t.status === "FAILED" ? "failed" : "succeeded"}
+                    </p>
+                    <p className="mt-0.5 break-all font-mono text-2xs text-ink-muted">{t.providerRef}</p>
+                    <p className="mt-0.5 text-xs text-ink-muted">{t.reviewNote ?? t.failureReason}</p>
+                    <div className="mt-2">
+                      <ResolveReviewButton transactionId={t.id} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+          <Panel
+            id="reconcile"
+            title={`Stale checkouts (${d.staleCheckouts.length})`}
+            description={`Charges still waiting for the provider after ${d.staleMinutes} minutes. The provider's own status is shown; close only what it has no record of.`}
+            bodyClassName="p-0 sm:p-0"
+          >
+            {d.staleCheckouts.length === 0 ? (
+              <EmptyState variant="plain" icon={Clock} title="No stale checkouts" description="Every started payment has an outcome from the provider." />
+            ) : (
+              <ul className="divide-y divide-line-subtle">
+                {d.staleCheckouts.map((t) => (
+                  <li key={t.id} className="px-4 py-3 sm:px-5">
+                    <p className="text-sm font-medium text-ink">
+                      {formatMoney(t.amount, t.currency)} · {t.purpose === "FEATURED_LISTING" ? "featured listing" : "milestone"}
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      Started {formatDateTime(t.createdAt)} · provider says: {t.providerStatus}
+                    </p>
+                    <div className="mt-2">
+                      <ExpireCheckoutButton transactionId={t.id} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
           <Panel
             title={errorsOnly ? `Events with errors (${d.total})` : `Webhook events (${d.total})`}
             description={

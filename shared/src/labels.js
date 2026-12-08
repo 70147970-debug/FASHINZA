@@ -74,7 +74,60 @@ export const PAYMENT_STATUS = {
   PROCESSING: { label: "Processing", tone: "info" },
   PAID: { label: "Paid", tone: "success" },
   FAILED: { label: "Failed", tone: "danger" },
+  PARTIALLY_REFUNDED: { label: "Partly refunded", tone: "neutral" },
   REFUNDED: { label: "Refunded", tone: "neutral" },
+};
+
+/** @type {StatusMap} */
+export const COMMISSION_STATUS = {
+  ESTIMATED: { label: "Estimated", tone: "neutral" },
+  PARTIALLY_RECOGNIZED: { label: "Partly earned", tone: "info" },
+  RECOGNIZED: { label: "Earned", tone: "info" },
+  PARTIALLY_COLLECTED: { label: "Partly collected", tone: "warning" },
+  COLLECTED: { label: "Collected", tone: "success" },
+  REVERSED: { label: "Reversed", tone: "neutral" },
+  NO_RULE: { label: "Needs a rule", tone: "warning" },
+  CANCELLED: { label: "Cancelled", tone: "neutral" },
+};
+
+/** @type {StatusMap} */
+export const SETTLEMENT_STATUS = {
+  PENDING_APPROVAL: { label: "Awaiting approval", tone: "warning" },
+  APPROVED: { label: "Approved", tone: "success" },
+  REJECTED: { label: "Rejected", tone: "danger" },
+};
+
+export const SETTLEMENT_METHOD = {
+  BANK_TRANSFER: "Bank transfer",
+  CHEQUE: "Cheque",
+  CASH: "Cash",
+  MOBILE_WALLET: "Mobile wallet",
+  OTHER: "Other",
+};
+
+/** @type {StatusMap} */
+export const FEATURED_STATUS = {
+  PENDING_PAYMENT: { label: "Awaiting payment", tone: "warning" },
+  ACTIVE: { label: "Active", tone: "success" },
+  EXPIRED: { label: "Expired", tone: "neutral" },
+  FAILED: { label: "Payment failed", tone: "danger" },
+  CANCELLED: { label: "Cancelled", tone: "neutral" },
+};
+
+export const LEDGER_ENTRY = {
+  PAYMENT_RECEIVED: "Payment received",
+  PAYMENT_FAILED: "Payment failed",
+  REFUND_INITIATED: "Refund requested",
+  REFUND_COMPLETED: "Refund completed",
+  REFUND_FAILED: "Refund failed",
+  COMMISSION_ESTIMATED: "Commission estimated",
+  COMMISSION_RECOGNIZED: "Commission earned",
+  COMMISSION_REVERSED: "Commission reversed",
+  COMMISSION_COLLECTED: "Commission collected",
+  SETTLEMENT_RECORDED: "Settlement recorded",
+  SETTLEMENT_REJECTED: "Settlement rejected",
+  FEATURED_PAYMENT_RECEIVED: "Featured listing paid",
+  ADJUSTMENT: "Adjustment",
 };
 
 /** @type {StatusMap} */

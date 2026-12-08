@@ -46,6 +46,34 @@ function compact(xs) {
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
+/** Paid placement, always labelled as sponsored. It is not a recommendation and does not affect matching. */
+function FeaturedFactories({ items }) {
+  return (
+    <Panel
+      id="featured-factories"
+      title="Featured (sponsored)"
+      description="Factories that paid to be shown here. Being featured says nothing about verification status or quality and does not change matching."
+      bodyClassName="p-0 sm:p-0"
+    >
+      <ul className="divide-y divide-line-subtle">
+        {items.map((f) => (
+          <li key={f.id} className="px-4 py-3 sm:px-5">
+            <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
+              {f.businessName}
+              <Badge tone="warning">Sponsored</Badge>
+            </p>
+            <p className="mt-0.5 text-xs leading-5 text-ink-muted">
+              {[f.city, f.country].filter(Boolean).join(", ")}
+              {f.categories.length > 0 && ` · ${f.categories.map(categoryLabel).join(", ")}`}
+              {f.minOrderQuantity ? ` · MOQ ${f.minOrderQuantity}` : ""}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 export default function DashboardPage() {
   const { d, actor, welcome, denied } = useLoaderData();
   return (
@@ -308,6 +336,7 @@ function BrandHome({ actor, d, welcome }) {
         </div>
 
         <div className="space-y-6">
+          {d.featured?.length > 0 && <FeaturedFactories items={d.featured} />}
           <Panel title="Upcoming payments" actions={viewAll("/payments", "All payments")} bodyClassName={d.payments.length ? "p-0 sm:p-0" : undefined}>
             {d.payments.length === 0 ? (
               <p className="text-sm text-ink-muted">No payments are due.</p>

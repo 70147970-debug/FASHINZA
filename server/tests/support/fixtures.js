@@ -163,13 +163,17 @@ export const QUOTE = {
 };
 
 /** Brand + verified factory + accepted quotation → order at FABRIC_SOURCING. */
-export async function makeOrder() {
+/**
+ * @param {{ currency?: string, quote?: Partial<typeof QUOTE>, admin?: Actor, factory?: Actor, brand?: Actor }} [o]
+ *   e.g. `{ currency: "PKR", quote: { unitPrice: "990.00" } }` → PKR 496,770.50 order (4% tier).
+ */
+export async function makeOrder(o = {}) {
   const { saveQuotation, acceptQuotation } = await services.quotations();
-  const admin = await makeAdmin();
-  const brand = await makeBrand();
-  const factory = await makeFactory(admin);
-  const { projectId } = await makeSubmittedProject(brand);
-  const q = await saveQuotation(factory, projectId, QUOTE, true);
+  const admin = o.admin ?? (await makeAdmin());
+  const brand = o.brand ?? (await makeBrand());
+  const factory = o.factory ?? (await makeFactory(admin));
+  const { projectId } = await makeSubmittedProject(brand, o.currency ? { currency: o.currency } : {});
+  const q = await saveQuotation(factory, projectId, { ...QUOTE, ...(o.quote ?? {}) }, true);
   const order = await acceptQuotation(brand, idOf(q));
   return { admin, brand, factory, projectId, quotationId: idOf(q), order };
 }

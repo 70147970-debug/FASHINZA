@@ -49,7 +49,7 @@ describe("createApp", () => {
     expect(ROUTES.map(([m]) => m)).toEqual([
       "/api/health", "/api/auth", "/api/profile", "/api/projects", "/api/quotations", "/api/opportunities", "/api/files",
       "/api/contact", "/api/search", "/api/orders", "/api/payments", "/api/sandbox-checkout", "/api/disputes",
-      "/api/notifications", "/api/dashboard", "/api/admin",
+      "/api/notifications", "/api/dashboard", "/api/commission", "/api/admin/finance", "/api/admin",
     ]);
   });
 

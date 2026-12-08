@@ -156,6 +156,7 @@ export const routes = [
               page("orders", () => import("@/pages/app/orders/OrdersPage"), onboarded(), (u) => (u.role === "ADMIN" ? "/admin/orders" : null)),
               page("orders/:id", () => import("@/pages/app/orders/OrderDetailPage"), onboarded()),
               page("payments", () => import("@/pages/app/payments/PaymentsPage"), onboarded(["BRAND", "MANUFACTURER"])),
+              page("commission", () => import("@/pages/app/commission/CommissionPage"), onboarded(["MANUFACTURER"])),
               page("disputes", () => import("@/pages/app/disputes/DisputesPage"), onboarded(), (u) => (u.role === "ADMIN" ? "/admin/disputes" : null)),
               page("disputes/:id", () => import("@/pages/app/disputes/DisputeDetailPage"), onboarded()),
 
@@ -173,6 +174,11 @@ export const routes = [
               page("admin/qc", () => import("@/pages/admin/AdminQcPage"), user(["ADMIN"])),
               page("admin/disputes", () => import("@/pages/admin/AdminDisputesPage"), user(["ADMIN"])),
               page("admin/payments", () => import("@/pages/admin/AdminPaymentsPage"), user(["ADMIN"])),
+              page("admin/finance", () => import("@/pages/admin/AdminFinancePage"), user(["ADMIN"])),
+              page("admin/ledger", () => import("@/pages/admin/AdminLedgerPage"), user(["ADMIN"])),
+              page("admin/commissions", () => import("@/pages/admin/AdminCommissionsPage"), user(["ADMIN"])),
+              page("admin/commission-rules", () => import("@/pages/admin/AdminCommissionRulesPage"), user(["ADMIN"])),
+              page("admin/featured", () => import("@/pages/admin/AdminFeaturedPage"), user(["ADMIN"])),
               page("admin/audit", () => import("@/pages/admin/AdminAuditPage"), user(["ADMIN"])),
               page("admin/enquiries", () => import("@/pages/admin/AdminEnquiriesPage"), user(["ADMIN"])),
               page("admin/accounts", () => import("@/pages/admin/AdminAccountsPage"), user(["ADMIN"])),
@@ -186,7 +192,7 @@ export const routes = [
       },
       // Outside the app shell, as today: the checkout page has its own minimal frame, and opening a
       // notification is a redirect (a route handler today) that renders nothing.
-      page("sandbox-checkout/:ref", () => import("@/pages/sandbox-checkout/SandboxCheckoutPage"), user(["BRAND"])),
+      page("sandbox-checkout/:ref", () => import("@/pages/sandbox-checkout/SandboxCheckoutPage"), user(["BRAND", "MANUFACTURER"])),
       page("notifications/:id", () => import("@/pages/app/notifications/OpenNotificationPage"), user()),
       { path: "*", Component: NotFoundPage },
     ],

@@ -88,6 +88,12 @@ export function MatchCard({ m }) {
           <h3 className="flex flex-wrap items-center gap-1.5 font-display text-[17px] font-medium leading-6 text-ink">
             {name}
             {p?.verificationStatus === "VERIFIED" && <BadgeCheck className="size-4 text-success" aria-label="Verified factory" />}
+            {/* Paid placement: labelled, and never part of the score or the order of matches. */}
+            {m.featured && (
+              <Badge tone="warning" title="This factory paid for a featured listing. It does not affect the match score.">
+                Sponsored
+              </Badge>
+            )}
           </h3>
           {p && (
             <p className="mt-0.5 flex items-center gap-1 text-xs leading-5 text-ink-muted">

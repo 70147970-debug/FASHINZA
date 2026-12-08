@@ -157,26 +157,6 @@ export function UserStatusButton({ userId, name, suspended, size = "sm" }) {
   );
 }
 
-export function RefundButton({ paymentMilestoneId, amount }) {
-  return (
-    <ActionDialog
-      trigger={
-        <Button variant="outline" size="sm">
-          <RotateCcw /> Refund
-        </Button>
-      }
-      title={`Refund ${amount}?`}
-      description="A refund is requested from the payment provider (test mode: no real money moves) and the milestone is marked refunded when the provider confirms it."
-      action={`/api/admin/payments/milestones/${paymentMilestoneId}/refund`}
-      hidden={{ paymentMilestoneId }}
-      confirmLabel="Issue refund"
-      tone="danger"
-    >
-      <Reason />
-    </ActionDialog>
-  );
-}
-
 export function DisputeUpdateForm({ id, status, adminNote, resolution }) {
   return (
     <ActionForm action={`/api/admin/disputes/${id}`} className="space-y-4">

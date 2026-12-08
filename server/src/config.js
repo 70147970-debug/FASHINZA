@@ -115,7 +115,16 @@ export const config = Object.freeze({
 });
 
 /** Keys whose values must never be logged. */
-export const SECRET_KEYS = ["PAYMENT_SANDBOX_SECRET", "ADMIN_PASSWORD", "SEED_DEMO_PASSWORD", "MONGODB_URI", "DATABASE_URL", "SMTP_PASS"];
+export const SECRET_KEYS = [
+  "PAYMENT_SANDBOX_SECRET",
+  "PAYMENT_GATEWAY_SECRET_KEY",
+  "PAYMENT_WEBHOOK_SECRET",
+  "ADMIN_PASSWORD",
+  "SEED_DEMO_PASSWORD",
+  "MONGODB_URI",
+  "DATABASE_URL",
+  "SMTP_PASS",
+];
 
 /** MongoDB URI with credentials removed, safe for logs. */
 export function redactUri(uri) {

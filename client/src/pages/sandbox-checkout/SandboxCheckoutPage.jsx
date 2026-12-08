@@ -9,7 +9,8 @@ import { loadData } from "@/lib/data";
 import { formatMoney } from "@fashinza/shared/format.js";
 
 /**
- * /sandbox-checkout/:ref — port of src/app/sandbox-checkout/[ref]/page.tsx and buttons.tsx (gate: user BRAND).
+ * /sandbox-checkout/:ref — port of src/app/sandbox-checkout/[ref]/page.tsx and buttons.tsx (gate: user BRAND, or
+ * MANUFACTURER for a featured listing).
  * Outside the app shell, as today. The buttons post `outcome` to POST /api/sandbox-checkout/:ref, which
  * delivers a signed sandbox webhook and returns `redirectTo` (the order's payments tab).
  */
@@ -37,6 +38,7 @@ function CheckoutButtons({ providerRef }) {
 export default function SandboxCheckoutPage() {
   const { txn } = useLoaderData();
   const pm = txn.paymentMilestone;
+  const back = pm ? `/orders/${pm.order.id}?tab=payments` : "/commission";
   return (
     <div className="flex min-h-dvh flex-col bg-canvas">
       <PageMeta title="Sandbox checkout" noindex />
@@ -57,10 +59,8 @@ export default function SandboxCheckoutPage() {
               <FlaskConical className="size-4 shrink-0" aria-hidden /> Sandbox payment provider — no real money is charged
             </div>
             <div className="border-b border-line-subtle px-5 pb-6 pt-6 sm:px-7">
-              <p className="label-caps text-ink-muted">
-                {pm.order.reference} · {pm.order.project.name}
-              </p>
-              <h1 className="mt-2 font-display text-xl font-medium tracking-[-0.01em] text-ink">{pm.label}</h1>
+              <p className="label-caps text-ink-muted">{pm ? `${pm.order.reference} · ${pm.order.project.name}` : "Fashinza · Featured (sponsored) placement"}</p>
+              <h1 className="mt-2 font-display text-xl font-medium tracking-[-0.01em] text-ink">{txn.title ?? pm?.label}</h1>
               <p className="tabular mt-4 font-display text-[2.5rem] font-[450] leading-none tracking-[-0.025em] text-ink">{formatMoney(txn.amount, txn.currency)}</p>
               <dl className="mt-5 flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-line pt-3 text-xs">
                 <dt className="text-ink-muted">Reference</dt>
@@ -71,8 +71,8 @@ export default function SandboxCheckoutPage() {
               {txn.status !== "PENDING" ? (
                 <Alert tone="info">
                   This checkout has already been processed (status: {txn.status.toLowerCase()}).{" "}
-                  <Link className="font-medium underline underline-offset-4" to={`/orders/${pm.order.id}?tab=payments`}>
-                    Back to the order
+                  <Link className="font-medium underline underline-offset-4" to={back}>
+                    {pm ? "Back to the order" : "Back to commission and featured listing"}
                   </Link>
                 </Alert>
               ) : (

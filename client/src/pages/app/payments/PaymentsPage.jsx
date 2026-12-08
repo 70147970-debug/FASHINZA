@@ -204,7 +204,10 @@ export default function PaymentsPage() {
                         </p>
                       </td>
                       <td className="whitespace-nowrap text-[13px] text-ink-muted">{dueText(p)}</td>
-                      <td className="num font-medium text-ink">{formatMoney(p.amount, p.currency)}</td>
+                      <td className="num font-medium text-ink">
+                        {formatMoney(p.amount, p.currency)}
+                        {Number(p.refundedAmount) > 0 && <span className="block text-xs font-normal text-ink-muted">{formatMoney(p.refundedAmount, p.currency)} refunded</span>}
+                      </td>
                       <td>
                         <StatusBadge map={PAYMENT_STATUS} value={p.status} />
                       </td>

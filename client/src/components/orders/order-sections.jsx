@@ -288,6 +288,7 @@ export function PaymentsSection({ order, view }) {
                   Due after {stageLabel(p.triggerStage).toLowerCase()}
                   {p.dueAt && p.status === "DUE" ? ` · by ${formatDate(p.dueAt)}` : ""}
                   {p.paidAt ? ` · paid ${formatDate(p.paidAt)}` : ""}
+                  {Number(p.refundedAmount) > 0 ? ` · ${formatMoney(p.refundedAmount, p.currency)} refunded` : ""}
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
@@ -301,7 +302,8 @@ export function PaymentsSection({ order, view }) {
                   <li key={t.id} className="flex items-start gap-1.5">
                     <CreditCard className="mt-[3px] size-3 shrink-0 text-ink-subtle" aria-hidden />
                     <span className="min-w-0">
-                      {t.type === "REFUND" ? "Refund" : "Charge"} {t.status.toLowerCase()} · {formatDateTime(t.createdAt)}
+                      {t.type === "REFUND" ? "Refund" : "Charge"} {t.status.toLowerCase()} · {formatMoney(t.amount, t.currency)} · {formatDateTime(t.createdAt)}
+                      <span className="block break-all font-mono text-2xs text-ink-subtle">Ref {t.providerRef}</span>
                       {t.failureReason ? ` · ${t.failureReason}` : ""}
                     </span>
                   </li>

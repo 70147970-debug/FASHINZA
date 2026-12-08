@@ -32,6 +32,7 @@ import { quotationSchema } from "@fashinza/shared/validation/quotation.js";
 import { qcReportSchema } from "@fashinza/shared/validation/operations.js";
 import { config } from "../src/config.js";
 import { connectDb, disconnectDb, ensureCollections, withTransaction } from "../src/db.js";
+import { backfillCommissions, ensureDefaultRules } from "../src/services/commission.js";
 import { hashPassword } from "../src/auth/password.js";
 import { toObjectId } from "../src/lib/ids.js";
 import { money } from "../src/lib/serialize.js";
@@ -606,6 +607,40 @@ async function seedTeesInProduction(northline, knits) {
   console.log(`Created demo order “${name}” (cutting in progress)`);
 }
 
+/**
+ * A PKR order for the commission demo: PKR 435,000 falls in the 4% tier (PKR 17,400 commission). The deposit is
+ * paid through the sandbox, so 30% of the commission (PKR 5,220) shows as earned and outstanding.
+ */
+async function seedPkrPolos(maren, knits) {
+  const name = "Piqué polo shirts — local retail (PKR)";
+  if (await alreadySeeded(maren, name)) return;
+  const id = await createBrief(
+    maren,
+    [
+      { name, category: "T_SHIRTS", description: "Classic two-button piqué polo with a flat-knit collar and cuffs, for a local retail drop priced in rupees." },
+      {
+        fabricRequirements: "Cotton piqué, 200 gsm, reactive dyed", fabrics: ["Cotton"], colors: "Navy, White, Bottle green",
+        sizes: ["S", "M", "L", "XL"], requiredCapabilities: ["Cut and sew"],
+        additionalInstructions: "Flat-knit collar and cuffs in body colour. Tonal buttons. Printed neck label.",
+      },
+      { quantity: 1000, maxMoq: 500, targetUnitPrice: "450.00", currency: "PKR", deadline: inDays(110), preferredCountry: "Pakistan" },
+      { requiredCertifications: [], sustainabilityNotes: "" },
+      { sampleRequired: true, sampleQuantity: 1, sampleSizes: ["M"], sampleNotes: "Navy only." },
+    ],
+    techPackFiles("pique-polo", "Piqué polo", "#1F2F4F"),
+  );
+  await submitProject(maren, id);
+  const orderId = await orderFrom(maren, knits, id, {
+    quantity: 1000, unitPrice: "260.00", fabricCostPerUnit: "120.00", finishingCostPerUnit: "25.00", packagingCostPerUnit: "10.00", samplingCost: "5000", logisticsCost: "15000",
+    minQuantity: 500, productionDays: 45, notes: "Delivered to the brand's Lahore warehouse.", sampleLeadTimeDays: 7, sampleNotes: "One navy size M polo in production fabric.",
+  });
+  await evidence(knits, orderId, "FABRIC_SOURCING", [demoPng("demo-fabric-swatch-pique-navy.png", "#1F2F4F")], "Piqué fabric received and shade-checked.", true);
+  const s = await submitSample(knits, orderId, { description: "Navy size M polo in production piqué, flat-knit collar." }, [demoPng("demo-sample-pique-polo.png", "#1F2F4F")]);
+  await reviewSample(maren, s.id, "APPROVED");
+  await paySandboxMilestones(maren, orderId);
+  console.log(`Created demo order “${name}” (PKR, deposit paid: commission partly earned)`);
+}
+
 /** Pays the order's due milestones through the sandbox provider and its signed webhook, as the checkout page does. */
 async function paySandboxMilestones(brand, orderId) {
   if (!process.env.PAYMENT_SANDBOX_SECRET || process.env.PAYMENT_SANDBOX_SECRET.length < 32) {
@@ -681,14 +716,19 @@ async function seedDemo(admin) {
   await seedLeggingsQuotes(stride, factories);
   await seedTeesInProduction(northline, factories.knits);
   await seedDenimDelivered(northline, factories.denim);
+  await seedPkrPolos(maren, factories.knits);
 }
 
 async function main() {
   await connectDb(config.mongodbUri);
   await ensureCollections();
   const admin = await seedAdmin();
+  // Launch commission tiers (PKR 5% / 4% / 3%), only when no rule exists yet; administrators change them later.
+  await ensureDefaultRules();
   if (process.env.SEED_DEMO === "1") await seedDemo(admin);
   else console.log("Set SEED_DEMO=1 to also create demo organisations.");
+  const backfilled = await backfillCommissions();
+  if (backfilled) console.log(`Created commission statements for ${backfilled} existing order(s).`);
 }
 
 // Exported for the unit test that checks the demo data without a database (tests/unit/seed.test.js).

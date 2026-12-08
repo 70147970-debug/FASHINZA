@@ -18,6 +18,7 @@ import { Project } from "../models/Project.js";
 import { QCReport } from "../models/QCReport.js";
 import { Quotation } from "../models/Quotation.js";
 import { User } from "../models/User.js";
+import { activeFeaturedIds } from "./featured.js";
 
 const CLOSED_ORDER = ["DELIVERED", "CANCELLED"];
 
@@ -123,6 +124,8 @@ export async function getProjectMatches(actor, projectId) {
       ])
     : [[], []];
   const profileByUser = byId(profiles, "userId");
+  // Sponsored placement is shown as a labelled badge only; it never changes the score or the order.
+  const featured = await activeFeaturedIds();
   const certsByProfile = groupBy(certificates, "profileId");
   const machinesByProfile = groupBy(machinery, "profileId");
 
@@ -131,6 +134,7 @@ export async function getProjectMatches(actor, projectId) {
       const p = profileByUser.get(String(m.manufacturerId));
       return {
         ...serialize(MatchResult, m),
+        featured: featured.has(String(m.manufacturerId)),
         manufacturer: {
           manufacturerProfile: p
             ? {

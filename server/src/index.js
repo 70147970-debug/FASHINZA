@@ -7,6 +7,9 @@
 import { config, redactUri } from "./config.js";
 import { connectDb, disconnectDb, ensureCollections } from "./db.js";
 import { createApp } from "./app.js";
+import { paymentConfigProblems } from "./payments/provider.js";
+
+for (const p of paymentConfigProblems()) console[p.level === "error" ? "error" : "warn"](`[payments] ${p.message}`);
 
 const app = createApp();
 const server = app.listen(config.port, () => {

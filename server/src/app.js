@@ -28,6 +28,8 @@ import sandbox from "./routes/sandbox.js";
 import disputes from "./routes/disputes.js";
 import notifications from "./routes/notifications.js";
 import dashboard from "./routes/dashboard.js";
+import commission from "./routes/commission.js";
+import finance from "./routes/finance.js";
 import admin from "./routes/admin.js";
 import { isKnownPage } from "./lib/page-routes.js";
 
@@ -48,6 +50,8 @@ export const ROUTES = [
   ["/api/disputes", disputes],
   ["/api/notifications", notifications],
   ["/api/dashboard", dashboard],
+  ["/api/commission", commission],
+  ["/api/admin/finance", finance],
   ["/api/admin", admin],
 ];
 

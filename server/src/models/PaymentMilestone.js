@@ -14,6 +14,8 @@ const schema = makeSchema(
     status: enumOf(PaymentMilestoneStatus, "SCHEDULED"),
     dueAt: optDate(),
     paidAt: optDate(),
+    // Sum of completed refunds (partial refunds keep the milestone PARTIALLY_REFUNDED until it is all refunded).
+    refundedAmount: decimal(2, { default: 0 }),
   },
   { collection: "payment_milestone", timestamps: BOTH },
 );

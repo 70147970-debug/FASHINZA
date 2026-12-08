@@ -394,6 +394,7 @@ export default function ProjectPage() {
                     score: m.score.toString(),
                     breakdown: m.breakdown,
                     quoteStatus: quoteStatusBy.get(m.manufacturerId) ?? "not sent yet",
+                    featured: Boolean(m.featured),
                     profile: m.manufacturer.manufacturerProfile && {
                       ...m.manufacturer.manufacturerProfile,
                       certifications: m.manufacturer.manufacturerProfile.documents.map((d) => d.certificationName).filter(Boolean),

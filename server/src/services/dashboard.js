@@ -25,6 +25,7 @@ import {
 } from "../models/index.js";
 import { countBy, resolveAuditTargets } from "./admin.js";
 import { delayedOrderFilter, refreshDelays } from "./orders.js";
+import { featuredFactories } from "./featured.js";
 import { groupPaymentMilestones } from "./payments.js";
 import { expireQuotations } from "./quotations.js";
 import { approvalQueueSummary } from "./account-approval.js";
@@ -79,7 +80,8 @@ export async function brandDashboard(actor) {
     groupPaymentMilestones({ ...byOrder, status: { $in: ["DUE", "FAILED"] } }, ["orderId", "status", "currency"], { count: true }),
   ]);
   const totalProjects = projectIds.length;
-  return { activeProjects, drafts, activeOrders, pendingQuotations, samplesToReview, delayedOrders, pendingQc, payments, notifications, openPayments, isNew: totalProjects === 0 };
+  const featured = await featuredFactories();
+  return { activeProjects, drafts, activeOrders, pendingQuotations, samplesToReview, delayedOrders, pendingQc, payments, notifications, openPayments, featured, isNew: totalProjects === 0 };
 }
 
 export async function manufacturerDashboard(actor) {
